@@ -3,12 +3,16 @@
   Neuroligin Isoform Expression Project
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-We recommend starting with the Bayraktar et al. (2020) dataset
-because it is astrocyte-focused, manageable in size, and directly
-relevant to this project.
+To REPRODUCE THE PAPER, use Option B (mouse primary motor cortex,
+159,738 nuclei) -- that is the dataset the reported results come from.
+
+Option A (Bayraktar et al. 2020) is astrocyte-focused and much smaller,
+so it is useful as an independent replication set, but it will produce
+a different astrocyte clustering and therefore needs its own
+cluster -> subtype mapping in 03_astrocyte_subcluster.py.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-OPTION A — Bayraktar et al. 2020 (RECOMMENDED — start here)
+OPTION A — Bayraktar et al. 2020 (independent replication set)
   "Astrocyte layers in the mammalian cerebral cortex revealed by a
    single-cell in situ transcriptomic map"
   GEO Accession: GSE152371
@@ -24,17 +28,45 @@ OPTION A — Bayraktar et al. 2020 (RECOMMENDED — start here)
       ASTROCYTES_ONLY = True
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-OPTION B — Allen Brain Cell Atlas (larger; all cell types)
+OPTION B — Mouse primary motor cortex  ** THIS IS THE PAPER'S DATASET **
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Go to: https://cellxgene.cziscience.com/collections
-2. Search for "Allen Brain Cell Atlas" or "mouse brain cortex".
-3. Click on a collection → select a dataset → click "Download .h5ad".
-4. Rename to  brain_atlas.h5ad  and place in data/.
-5. In config.py, set:
+The results in astrosynapse_paper.tex come from this exact dataset.
+Do not substitute another one: the astrocyte cluster -> subtype mapping
+in 03_astrocyte_subcluster.py is specific to it, and the script will
+abort if the clustering does not match.
+
+  Collection : An integrated transcriptomic and epigenomic atlas of
+               mouse primary motor cortex cell types (BICCN)
+  Dataset    : 10X_nuclei_v3_Broad
+  Tissue     : primary motor cortex      Assay: 10x 3' v3
+  Nuclei     : 159,738
+  Size       : 2.90 GB (H5AD)
+
+  Collection ID : ae1420fe-6630-46ed-8b3d-cc6056a66467
+  Dataset ID    : a9affc92-a291-4eb9-996f-147392132323
+
+Download directly:
+
+  mkdir -p data
+  curl -L --fail --retry 3 \
+    -o data/brain_atlas.h5ad \
+    https://datasets.cellxgene.cziscience.com/49cb9246-f508-41b2-b90c-4d8313f539a3.h5ad
+
+Or via the browser:
+  https://cellxgene.cziscience.com/collections/ae1420fe-6630-46ed-8b3d-cc6056a66467
+  -> find "10X_nuclei_v3_Broad" -> Download -> .h5ad
+  -> rename to brain_atlas.h5ad and place in data/
+
+In config.py (already set to these values):
       DATA_PATH = "data/brain_atlas.h5ad"
-      SPECIES   = "mouse"   (or "human" depending on the dataset)
+      SPECIES   = "mouse"
       ASTROCYTES_ONLY = False
-   Then run 02_cluster_annotate.py before 03_astrocyte_subcluster.py.
+Then run 02_cluster_annotate.py before 03_astrocyte_subcluster.py.
+
+NOTE: this dataset labels genes with Ensembl IDs, not symbols. The
+neuroligin isoforms are resolved through config.NLGN_ISOFORMS, which maps
+each isoform to its Ensembl ID. Never match isoforms by substring --
+"3" in ENSMUSG00000063887 is true, and that ID is Nlgn1, not Nlgn3.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 OPTION C — Human neocortex (Allen Institute)

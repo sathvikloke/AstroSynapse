@@ -1,12 +1,25 @@
-%% AstroSynapse — ACM Conference Paper
-%% Authors: Sathvik Loke, Pranith Valleri
+%% AstroSynapse — ACM-BCB 2027 Research Track
 %% Template: acmart sigconf
+%%
+%% ── SUBMISSION MODE ─────────────────────────────────────────────
+%% The ACM-BCB Research Track is reviewed DOUBLE-BLIND.
+%%
+%%   SUBMISSION   : keep the 'anonymous' class option AND \blindtrue
+%%   CAMERA-READY : remove 'anonymous' AND set \blindfalse
+%%
+%% The 'anonymous' option makes acmart suppress the author block.
+%% \ifblind additionally hides the repository URL, which would
+%% otherwise de-anonymize the submission.
+%% ────────────────────────────────────────────────────────────────
 
-\documentclass[sigconf]{acmart}
+\documentclass[sigconf,anonymous]{acmart}
+
+\newif\ifblind
+\blindtrue        %% <-- \blindfalse for camera-ready
 
 %% Remove ACM copyright / conference info for draft submission
 \setcopyright{none}
-\acmConference[ACM BCB '25]{ACM Conference on Bioinformatics, Computational Biology, and Health Informatics}{2025}{TBD}
+\acmConference[ACM-BCB '27]{18th ACM Conference on Bioinformatics, Computational Biology, and Health Informatics}{August 10--13, 2027}{Boston, MA, USA}
 
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -25,6 +38,18 @@
 }
 \email{lokesrinivas@gmail.com}
 
+%% TODO(before submission): replace the placeholder below with the third
+%% author's full name, affiliation and email. ACM-BCB requires the author
+%% list to be FINAL at full-paper submission; changes after that need
+%% Program Chair approval.
+\author{Mishka [SURNAME TBD]}
+\affiliation{%
+  \institution{Independent Researcher}
+  \city{}
+  \country{}
+}
+\email{}
+
 \author{Pranith Valleri}
 \affiliation{%
   \institution{Independent Researcher}
@@ -35,10 +60,16 @@
 
 %% ─────────────────────────────────────────────────────────────────
 \begin{abstract}
-Astrocytes are active participants in synaptic transmission through the tripartite synapse, yet the molecular mechanisms underlying their isoform-specific contributions remain poorly characterized. Neuroligins (Nlgn1, Nlgn2, Nlgn3) are synaptic adhesion molecules classically studied in neurons, but their expression and functional role in astrocyte subtypes is largely unexplored. Here we present \textit{AstroSynapse}, a computational single-cell RNA sequencing (scRNA-seq) pipeline for profiling Neuroligin isoform expression across astrocyte subtypes and constructing co-expression networks to study astrocytic contributions to tripartite synapse signaling. Applying our pipeline to the Allen Brain Cell Atlas mouse primary motor cortex dataset (159,738 cells), we identify four astrocyte subtypes --- Grey matter, White matter, Reactive, and Perisynaptic --- and discover that Nlgn2 and Nlgn3 are significantly upregulated in Reactive astrocytes (log$_2$FC = +0.49 and +0.38, FDR $<$ 0.05), while Nlgn1 is preferentially expressed in Grey matter astrocytes. Co-expression network analysis reveals that Nlgn1 belongs to an 83-gene module enriched for 343 significant Gene Ontology (GO) terms, implicating synaptic signaling and metabolic regulation pathways. These findings suggest isoform-specific roles for Neuroligins in astrocyte identity and reactive state transitions, with implications for understanding glial contributions to synaptic remodeling.
+Whether astrocytic Neuroligins have a function is contested: conditional deletion of all three isoforms from astrocytes leaves synapse number and cytoarchitecture unchanged, while Nlgn2 has been reported as non-redundantly required for astrocyte morphogenesis, with each isoform engaging a distinct astrocytic interactome. A hypothesis that reconciles these results is that astrocytic Neuroligin function is isoform- and population-specific, so that uniform deletion averages over populations in which the isoforms matter unevenly. That hypothesis makes a testable transcriptional prediction: the isoforms should be unevenly distributed across astrocyte populations. We tested it in 159,738 nuclei from mouse primary motor cortex, with replication across ten further datasets, and it fails.
+
+The substance of this paper is how it fails. Three analyses each produce a result that looks publishable and none survives a control in which the identical procedure is applied to genes matched to the Neuroligin isoform's detection rate. Splitting astrocytes on Nlgn3 detection yields 106 differentially expressed genes at FDR $< 0.05$; detection-matched control genes yield a median of 1{,}159, and 75\% of controls exceed Nlgn3. Nlgn1's co-expression partners are enriched for trans-synaptic adhesion molecules, including \textit{Nrxn1} (odds ratio 8.63, $p = 1.3 \times 10^{-6}$); detection-matched controls reach a median odds ratio of 6.53 and 30\% match or exceed Nlgn1. Nlgn1 is significantly enriched in grey-matter astrocytes after stratifying on sequencing depth (log$_2$FC $= +0.226$, $p = 2.3 \times 10^{-96}$), but 72\% of comparably abundant genes show a larger maximum subtype difference, among them \textit{Apoe} and \textit{Cst3}. We also measure co-expression sensitivity as a function of detection rate --- 98\% of genes detected in over 95\% of cells acquire a partner, against 10--17\% of genes at the rates of Nlgn2 and Nlgn3 --- which makes those isoforms' null results uninterpretable rather than negative.
+
+What does survive is an explanation of the asymmetry itself. Extending the analysis to eleven mouse datasets --- five regions, five platforms, single nuclei and whole cells, normal tissue, spinal cord injury, glioblastoma and the 5XFAD model --- shows that Nlgn1 is detected in 99\% of astrocytes in every single-nucleus dataset but in only 15--39\% of whole-cell datasets of equal or greater depth, while Nlgn2 and Nlgn3 show no such gap. Scoring 11{,}670 genes by nuclear-versus-whole-cell detection, and calibrating the score on transcripts of known localisation, places Nlgn1 above $99.6\%$ of genes matched on whole-cell detection --- a stronger nuclear enrichment than the retained lncRNAs \textit{Snhg11}, \textit{Meg3} or \textit{Neat1} obtain on the same test --- while Nlgn2 and Nlgn3 are unremarkable. The result holds under every leave-one-dataset-out replicate. The asymmetry that motivated an isoform-specific account of astrocytic Neuroligin function is therefore substantially a property of nuclear preparations, not of astrocytes: in whole cells the three isoforms are detected at comparable rates, and single-nucleus studies of this gene family systematically over-represent Nlgn1.
+
+We also report three confounds that restructure astrocyte subtypes without announcing themselves: sex-linked genes partition 63\% of astrocytes in our primary dataset and donor age partitions clusters almost perfectly in another; and \textit{Gfap} thresholding labels fibrous white-matter astrocytes as reactive. We release the pipeline with the control procedures that produced these results.
 \end{abstract}
 
-\keywords{astrocytes, neuroligin, scRNA-seq, tripartite synapse, single-cell transcriptomics, co-expression network, reactive gliosis}
+\keywords{astrocytes, neuroligin, single-nucleus RNA-seq, astrocyte heterogeneity, isoform-specific expression, co-expression network, reproducibility}
 
 %% ─────────────────────────────────────────────────────────────────
 \begin{document}
@@ -49,20 +80,31 @@ Astrocytes are active participants in synaptic transmission through the triparti
 
 Synaptic transmission has long been modeled as a bipartite process between pre- and postsynaptic neurons. However, this view has been substantially revised with the emergence of the tripartite synapse model, in which perisynaptic astrocytic processes actively participate in neurotransmitter uptake, ion buffering, and synapse formation and elimination \cite{araque1999tripartite, perea2009tripartite}. Astrocytes are now recognized as morphologically and molecularly heterogeneous, with distinct subtypes --- including grey matter, white matter, perisynaptic, and reactive astrocytes --- exhibiting markedly different gene expression profiles and functional properties \cite{bayraktar2020astrocyte, zeisel2018molecular}.
 
-Neuroligins (Nlgn1--3) are postsynaptic cell adhesion molecules that interact with presynaptic neurexins to regulate synapse assembly and maturation \cite{sudhof2008neuroligin, varoqueaux2006neuroligins}. Nlgn1 is preferentially localized to excitatory synapses, Nlgn2 to inhibitory synapses, and Nlgn3 to both \cite{graf2004neurexins, chubykin2007activity}. While their neuronal roles are well established, it remains unclear whether astrocytes express Neuroligin isoforms, how this expression varies across astrocyte subtypes, and what biological programs co-vary with Neuroligin expression in glia.
+Neuroligins (Nlgn1--3) are postsynaptic cell adhesion molecules that interact with presynaptic neurexins to regulate synapse assembly and maturation \cite{sudhof2008neuroligin, varoqueaux2006neuroligins}. Nlgn1 is preferentially localized to excitatory synapses, Nlgn2 to inhibitory synapses, and Nlgn3 to both \cite{graf2004neurexins, chubykin2007activity}. Astrocytes also express Neuroligins abundantly, but what that expression does is actively contested. Conditional deletion of all three isoforms from astrocytes produced no detectable change in cortical or hippocampal synapse number or in astrocyte cytoarchitecture \cite{golf2026deletion}, and astrocyte-specific deletion of Nlgn3 alone likewise left cerebellar synapse number and astrocyte morphology intact --- while nonetheless shifting gene expression across multiple cerebellar cell types \cite{qin2025astrocytic}. Against this, Nlgn2 has been shown to drive astrocyte morphogenesis through Nedd4l-dependent ubiquitination of its intracellular domain, with each isoform engaging a distinct astrocytic interactome \cite{sakers2026neuroligin2}.
+
+These results are difficult to reconcile under a model in which astrocytic Neuroligins act as a single functional block. They are far easier to reconcile if the isoforms are deployed differently --- across astrocyte states, across regions, or both --- so that pan-isoform deletion averages over populations in which individual isoforms matter unevenly. Testing that possibility requires knowing where each isoform is actually expressed, at the resolution of astrocyte subtype. That expression landscape has not been systematically characterized, and it is what this work provides.
 
 The advent of single-cell RNA sequencing (scRNA-seq) provides an unprecedented opportunity to characterize gene expression at cellular resolution across millions of cells \cite{wolf2018scanpy}. Large-scale atlases such as the Allen Brain Cell Atlas have profiled tens of thousands of cells from the mouse brain, enabling systematic analysis of rare and heterogeneous populations including astrocyte subtypes \cite{tasic2018shared}.
 
-Here we present \textit{AstroSynapse}, a modular Python-based scRNA-seq pipeline that: (1) preprocesses and quality-controls raw scRNA-seq data, (2) performs unsupervised clustering and cell-type annotation to isolate astrocytes, (3) identifies astrocyte subtypes through sub-clustering, (4) quantifies Neuroligin isoform expression across subtypes with differential expression testing, and (5) constructs Pearson co-expression networks and performs Gene Ontology enrichment analysis. Applying this pipeline to the Allen Brain Cell Atlas mouse motor cortex dataset, we characterize Neuroligin isoform expression patterns across four astrocyte subtypes and identify a reactive-state-specific upregulation of Nlgn2 and Nlgn3, suggesting a previously unrecognized role for Neuroligins in reactive gliosis.
+Here we present \textit{AstroSynapse}, a modular Python-based scRNA-seq pipeline that: (1) preprocesses and quality-controls raw scRNA-seq data, (2) performs unsupervised clustering and cell-type annotation to isolate astrocytes, (3) identifies astrocyte subtypes through sub-clustering, (4) quantifies Neuroligin isoform expression across subtypes with differential expression testing, and (5) constructs Pearson co-expression networks and performs Gene Ontology enrichment analysis. Applying this pipeline to a mouse primary motor cortex single-nucleus dataset, we characterize Neuroligin isoform expression across four astrocyte subtypes and find that the isoforms are not co-regulated: Nlgn2 and Nlgn3 are elevated in reactive astrocytes, whereas Nlgn1 is enriched in grey matter astrocytes. We emphasize that these are expression differences measured in a cross-sectional atlas, not causal claims about Neuroligin function; what they establish is that the isoforms occupy distinguishable astrocyte populations, which is a precondition for the isoform-specific functional divergence reported in \cite{sakers2026neuroligin2} and a candidate explanation for the negative pan-isoform deletion results in \cite{golf2026deletion, qin2025astrocytic}.
 
 %% ─────────────────────────────────────────────────────────────────
 \section{Related Work}
 
 \subsection{Astrocyte Heterogeneity and Subtypes}
-Early studies treated astrocytes as a homogeneous population, but single-cell transcriptomics has revealed substantial diversity. Bayraktar et al.\ \cite{bayraktar2020astrocyte} identified layer-specific astrocyte subtypes in the mouse cortex using single-cell in situ transcriptomics, demonstrating distinct molecular signatures for grey matter, white matter, and fibrous astrocytes. Zeisel et al.\ \cite{zeisel2018molecular} further catalogued astrocyte diversity across brain regions using the 10x Chromium platform, identifying perisynaptic astrocytes enriched for glutamate transporter genes (\textit{Slc1a2}, \textit{Slc1a3}) and synaptic adhesion molecules.
+Early studies treated astrocytes as a homogeneous population, but single-cell transcriptomics has revealed substantial diversity. Bayraktar et al.\ \cite{bayraktar2020astrocyte} identified layer-specific astrocyte subtypes in the mouse cortex using single-cell in situ transcriptomics, demonstrating distinct molecular signatures for grey matter, white matter, and fibrous astrocytes. Batiuk et al.\ \cite{batiuk2020region} resolved five transcriptomically distinct astrocyte subtypes in adult mouse cortex and hippocampus and validated their spatial positioning in situ, establishing that subtype identity is regionally structured rather than a clustering artefact. Zeisel et al.\ \cite{zeisel2018molecular} further catalogued astrocyte diversity across brain regions using the 10x Chromium platform, identifying perisynaptic astrocytes enriched for glutamate transporter genes (\textit{Slc1a2}, \textit{Slc1a3}) and synaptic adhesion molecules.
 
 \subsection{Neuroligins in Synaptic Organization}
-Neuroligins function as postsynaptic organizers that recruit scaffold proteins such as PSD-95 (at excitatory synapses, via Nlgn1) and gephyrin (at inhibitory synapses, via Nlgn2) \cite{varoqueaux2006neuroligins, chubykin2007activity}. Loss-of-function studies have linked Neuroligin mutations to autism spectrum disorder and intellectual disability \cite{jamain2003mutations, laumonnier2004x}. While astrocytic expression of Neuroligins has been noted in transcriptomic surveys, no study has systematically characterized their isoform-specific distribution across astrocyte subtypes or linked their expression to known astrocyte states.
+Neuroligins function as postsynaptic organizers that recruit scaffold proteins such as PSD-95 (at excitatory synapses, via Nlgn1) and gephyrin (at inhibitory synapses, via Nlgn2) \cite{varoqueaux2006neuroligins, chubykin2007activity}. Loss-of-function studies have linked Neuroligin mutations to autism spectrum disorder and intellectual disability \cite{jamain2003mutations, laumonnier2004x}.
+
+\subsection{Astrocytic Neuroligins: An Unresolved Picture}
+Whether Neuroligins serve a comparable organizing role in astrocytes is unsettled, and the recent literature points in two directions.
+
+On one side, genetic subtraction has repeatedly failed to produce a phenotype. Golf et al.\ \cite{golf2026deletion} conditionally deleted all three major isoforms from astrocytes in vivo and additionally removed Neuroligins from glia co-cultured with human neurons; neither manipulation detectably altered excitatory or inhibitory synapse number, synaptic function, or astrocyte cytoarchitecture in young adult mice. Qin et al.\ \cite{qin2025astrocytic} reached a similar conclusion for Nlgn3 alone in cerebellum, where astrocyte-specific knockout left synapse number, synaptic transmission, and Bergmann glia morphology unchanged --- but did shift gene expression across several cerebellar cell types, suggesting a transcriptional rather than structural role.
+
+On the other side, Sakers et al.\ \cite{sakers2026neuroligin2} report that Nlgn2 is non-redundantly required for astrocyte morphogenesis, acting through a WW-binding motif in its intracellular domain that is ubiquitinated and stabilized by the E3 ligase Nedd4l. Critically for the present work, their in vivo proximity-labelling experiments show that each Neuroligin isoform engages a \emph{distinct} astrocytic interactome, and that the Nlgn2 interactome in astrocytes differs from its interactome in neurons. Reviews of astrocytic adhesion signalling have begun to treat isoform-level specificity as the open question \cite{glykos2025astrocytic}.
+
+A hypothesis that accommodates both bodies of evidence is that astrocytic Neuroligin function is isoform- and population-specific, so that deleting isoforms uniformly across all astrocytes dilutes effects confined to particular subtypes or states. Evaluating that hypothesis requires an isoform-resolved map of where these genes are expressed, which --- despite astrocytic Neuroligin expression being widely noted in transcriptomic surveys --- has not been systematically assembled across astrocyte subtypes. That gap is what this paper addresses.
 
 \subsection{Computational scRNA-seq Analysis}
 State-of-the-art scRNA-seq analysis pipelines typically follow a standard workflow: quality control, normalization, dimensionality reduction via PCA, graph-based clustering (e.g., Leiden \cite{traag2019louvain}), and UMAP visualization \cite{mcinnes2018umap}. Scanpy \cite{wolf2018scanpy} provides a comprehensive Python framework for this analysis. Co-expression network analysis using Pearson correlation has been widely used to identify gene modules and infer functional relationships \cite{langfelder2008wgcna}.
@@ -71,10 +113,15 @@ State-of-the-art scRNA-seq analysis pipelines typically follow a standard workfl
 \section{Methods}
 
 \subsection{Dataset}
-We analyzed the Allen Brain Cell Atlas mouse primary motor cortex single-nucleus RNA-seq dataset (10x Chromium v3, \textit{Mus musculus}), obtained from the Chan Zuckerberg CellXGene portal \cite{tasic2018shared}. The raw dataset comprised 159,738 nuclei profiled across 30,177 genes.
+\label{sec:dataset}
+We analyzed a single-nucleus RNA-seq dataset of mouse primary motor cortex (10x Chromium 3' v3, \textit{Mus musculus}) generated by the BRAIN Initiative Cell Census Network and distributed through the CZ CELLxGENE Discover portal \cite{biccn2021mop}. To make the analysis reproducible we identify it exactly: collection \texttt{ae1420fe-6630-46ed-8b3d-cc6056a66467}, dataset \texttt{a9affc92-a291-4eb9-996f-147392132323}, titled \texttt{10X\_nuclei\_v3\_Broad}. The raw matrix comprised 159,738 nuclei profiled across 30,177 genes.
+
+The portal distributes this dataset with normalised values in \texttt{adata.X} and integer counts in \texttt{adata.raw.X}. All quality-control metrics and normalisation in this work are computed from the latter. We state this because the convention is easy to miss: an earlier version of this analysis took \texttt{adata.X} as counts, which meant quality-control metrics were computed on normalised values and normalisation was applied a second time on top of itself. Cell and gene counts are unaffected, because filtering on the number of genes detected per cell is invariant to normalisation, but every expression-level result is. The pipeline now tests whether the matrix is integer-valued and falls back to the raw layer when it is not.
+
+Genes in this dataset are identified by Ensembl gene ID rather than symbol. Neuroligin isoforms were therefore resolved through an explicit isoform-to-identifier table (\textit{Nlgn1}, \texttt{ENSMUSG00000063887}; \textit{Nlgn2}, \texttt{ENSMUSG00000051790}; \textit{Nlgn3}, \texttt{ENSMUSG00000031302}), each verified against the dataset's own \texttt{feature\_name} annotation. We note this explicitly because substring matching on identifiers is unsafe in this setting: the string \texttt{"3"} occurs in \texttt{ENSMUSG00000063887}, which is \textit{Nlgn1}, so a naive search for \textit{Nlgn3} silently returns the wrong isoform.
 
 \subsection{Quality Control and Preprocessing}
-Cells were filtered using the following thresholds: minimum 200 genes per cell, maximum 6,000 genes per cell (to remove likely doublets), and a minimum of 3 cells per gene. No mitochondrial gene filtering was applied, as nuclear RNA sequencing data does not capture mitochondrial transcripts. After filtering, 143,706 cells and 26,100 genes were retained. Counts were normalized to 10,000 counts per cell (CPM normalization) followed by log$_1$p transformation. Log-normalized values were stored as a separate layer (\texttt{log\_norm}) prior to scaling, and scaling was performed for PCA only. The top 2,000 highly variable genes (HVGs) were selected using the Seurat flavor \cite{stuart2019comprehensive}, and PCA was computed on 50 principal components.
+Cells were filtered using the following thresholds: minimum 200 genes per cell, maximum 6,000 genes per cell (to remove likely doublets), and a minimum of 3 cells per gene. Mitochondrial content was assessed but removed no cells. Because genes are identified by Ensembl ID in this dataset, mitochondrial genes were located through the dataset's own \texttt{feature\_name} annotation rather than by identifier prefix; 13 mitochondrial genes were found. Applying a 10\% threshold excluded 0 of 143,706 cells, consistent with single-nucleus libraries being depleted of mitochondrial transcripts. We report this explicitly because a prefix-based search over Ensembl identifiers matches nothing, which would leave percent-mitochondrial at zero for every cell and make the filter appear to pass when it had in fact never been evaluated. After filtering, 143,706 cells and 26,100 genes were retained. Counts were normalized to 10,000 counts per cell (CP10K normalisation) followed by log$_1$p transformation. Log-normalized values were stored as a separate layer (\texttt{log\_norm}) prior to scaling, and scaling was performed for PCA only. The top 2,000 highly variable genes (HVGs) were selected using the Seurat flavor \cite{stuart2019comprehensive}, and PCA was computed on 50 principal components.
 
 \subsection{Cell-Type Annotation and Astrocyte Extraction}
 A $k$-nearest-neighbor graph was constructed using $k = 15$ and the first 30 PCs. UMAP was computed for visualization \cite{mcinnes2018umap}. Leiden clustering \cite{traag2019louvain} was applied at resolution 0.5, yielding 21 clusters. Cell-type labels provided with the Allen Brain Cell Atlas dataset were used directly for annotation, identifying 11 cell types. Astrocytes were extracted based on the label \texttt{astrocyte}, yielding 17,794 cells (12.4\% of the filtered dataset), consistent with reported astrocyte proportions in mouse motor cortex.
@@ -83,13 +130,27 @@ A $k$-nearest-neighbor graph was constructed using $k = 15$ and the first 30 PCs
 HVG selection, scaling, and PCA were recomputed on the isolated astrocyte population. Leiden clustering at resolution 0.4 identified 7 sub-clusters. Each cluster was annotated to one of four canonical astrocyte subtypes --- Grey matter, White matter, Reactive, and Perisynaptic --- based on top differentially expressed marker genes identified by Wilcoxon rank-sum test (using log-normalized expression values) and cross-referenced against published subtype marker gene sets \cite{bayraktar2020astrocyte, zeisel2018molecular}. Cluster-to-subtype assignments were as follows: clusters 0 and 4 (top markers: \textit{Gria2}, \textit{Cst3}, \textit{Apoe}) to Grey matter; cluster 1 (top markers: \textit{Slc7a10}, \textit{Grip1}) to Perisynaptic; cluster 2 (top markers: \textit{Clu}, \textit{Id3}) to White matter; clusters 3 and 5 (top markers: \textit{Gfap}, \textit{Aqp4}, \textit{Dlgap1}) to Reactive; cluster 6 (top markers: \textit{Stat2}, \textit{Ifit3}) to Reactive (interferon-stimulated).
 
 \subsection{Neuroligin Expression Analysis}
-Neuroligin isoforms Nlgn1, Nlgn2, and Nlgn3 were identified in the dataset by their Ensembl gene identifiers (ENSMUSG00000063887, ENSMUSG00000051790, and ENSMUSG00000031302, respectively), as the dataset uses Ensembl IDs as feature names. Expression was quantified using log-normalized values. Mean expression per astrocyte subtype was computed and visualized as a heatmap. Differential expression between each subtype and all remaining astrocytes (one-vs-rest) was assessed using the Wilcoxon rank-sum test, with Benjamini-Hochberg false discovery rate (FDR) correction applied across all tests \cite{benjamini1995controlling}.
+Isoforms were resolved as described in Section~\ref{sec:dataset}. Mean expression per astrocyte subtype was computed on CP10K log-normalised values and visualised as a heatmap. Differential expression between each subtype and all remaining astrocytes (one-vs-rest) was assessed with the Wilcoxon rank-sum test and Benjamini--Hochberg FDR correction across all tests \cite{benjamini1995controlling}.
+
+Fold changes are computed on the linear expression scale, by inverting the \texttt{log1p} transform before taking the ratio of means. This is not a cosmetic detail: taking log$_2$ of a ratio of \emph{log}-means, as an earlier version of this analysis did, yields a quantity with no interpretation as a fold change and inflated every effect we report.
+
+\subsubsection{Control for sequencing depth}
+Library size differs significantly between astrocyte subtypes (Kruskal--Wallis $p < 10^{-300}$), and CP10K normalisation does not remove this: rescaling each cell leaves intact the dependence of per-gene detection on how deeply that cell was sequenced. Each effect is therefore estimated a second time within strata, by dividing cells into deciles of total counts, computing the fold change and Wilcoxon test within each stratum that contains at least 20 cells on both sides, averaging fold changes across strata, and combining $p$-values by Stouffer's method weighted by $\sqrt{n}$. We report both the unstratified and the stratified estimate, and treat a result as supported only when it survives stratification with its sign intact.
 
 \subsection{Co-expression Network Analysis}
-To construct the co-expression network, we selected the top 500 HVGs expressed in at least 10\% of astrocytes. The Pearson correlation matrix was computed across all selected gene pairs. Hierarchical clustering of genes was performed using average linkage on a distance matrix defined as $d = 1 - |r|$, where $r$ is the Pearson correlation coefficient. Gene modules were defined by cutting the dendrogram at distance 0.85 (corresponding to $|r| > 0.15$). The Nlgn1 co-expression module was defined as the set of genes in the same hierarchical cluster as Nlgn1. A network graph of the module was constructed using NetworkX \cite{hagberg2008networkx}, with edges drawn between gene pairs with $|r| > 0.15$. Gene Ontology and pathway enrichment analysis was performed on the Nlgn1 module using g:Profiler \cite{raudvere2019gprofiler} with the mouse (\textit{Mus musculus}) background.
+To construct the co-expression network, we selected the top 500 HVGs expressed in at least 10\% of astrocytes. The Pearson correlation matrix was computed across all selected gene pairs. Hierarchical clustering of genes was performed using average linkage on a distance matrix defined as $d = 1 - |r|$, where $r$ is the Pearson correlation coefficient. Gene modules were defined by cutting the dendrogram at distance 0.85 (corresponding to $|r| > 0.15$). The focus module was defined as the set of genes falling in the same hierarchical cluster as the focus isoform, \textit{Nlgn3}. A network graph of the module was constructed using NetworkX \cite{hagberg2008networkx}, with edges drawn between gene pairs with $|r| > 0.15$. Gene Ontology and pathway enrichment analysis was performed on the module using g:Profiler \cite{raudvere2019gprofiler} with the mouse (\textit{Mus musculus}) background.
+
+\subsubsection{Module coherence test}
+Hierarchical clustering partitions genes into modules whether or not the underlying correlation structure is meaningful, so membership alone is not evidence that a module is coherent. We therefore tested the focus module against a size-matched null. Let $M$ be the module's gene set and $\bar{\rho}(S) = \mathrm{mean}_{i<j \in S} |r_{ij}|$ the mean absolute off-diagonal correlation of a gene set $S$. We drew $10{,}000$ random gene sets of size $|M|$ without replacement from the same correlation matrix and compared $\bar{\rho}(M)$ against the resulting null distribution, reporting the one-sided permutation $p$-value $(\#\{\bar{\rho}(S_k) \geq \bar{\rho}(M)\} + 1)/(10{,}001)$ and the ratio of observed to null-mean coherence. The random seed is fixed so the test is reproducible. We stress that this test asks only whether the module is more internally correlated than an arbitrary gene set of equal size; it does not establish co-regulation or physical interaction.
 
 \subsection{Implementation}
-All analyses were implemented in Python 3.10 using Scanpy 1.9+ \cite{wolf2018scanpy}, NumPy, Pandas, SciPy, Seaborn, Matplotlib, NetworkX, and gprofiler-official. The full pipeline source code is available at \url{https://github.com/sathvikloke/AstroSynapse}.
+All analyses were implemented in Python 3.12 using Scanpy 1.12 \cite{wolf2018scanpy}, NumPy, Pandas, SciPy, Seaborn, Matplotlib, NetworkX, and gprofiler-official.
+\ifblind
+The full pipeline source code will be released publicly upon acceptance; it is omitted here to preserve anonymity.
+\else
+The full pipeline source code is available at \url{https://github.com/sathvikloke/AstroSynapse}.
+\fi
+The analysed dataset is public and is identified in Section~\ref{sec:dataset} by its CZ CELLxGENE collection and dataset identifiers, so every result below can be regenerated from the repository and that accession alone.
 
 %% ─────────────────────────────────────────────────────────────────
 \section{Results}
@@ -98,31 +159,48 @@ All analyses were implemented in Python 3.10 using Scanpy 1.9+ \cite{wolf2018sca
 We applied the AstroSynapse pipeline to 159,738 single-nucleus RNA-seq profiles from the Allen Brain Cell Atlas mouse primary motor cortex dataset. After quality control filtering (removing 16,032 cells with $>6,000$ genes and genes detected in fewer than 3 cells), 143,706 high-quality nuclei and 26,100 genes were retained. PCA on the top 2,000 HVGs yielded a clear elbow at approximately 20--30 principal components, supporting the use of 30 PCs for downstream neighbor graph construction.
 
 \subsection{Cell-Type Composition}
-Leiden clustering identified 21 clusters, which were annotated using pre-existing cell-type labels from the Allen Brain Cell Atlas. The dataset comprised 11 cell types, with glutamatergic neurons (71,037 cells, 49.4\%) and oligodendrocytes (20,377 cells, 14.2\%) being the most abundant populations. Astrocytes comprised 17,794 cells (12.4\%), consistent with expected proportions in mouse motor cortex.
+Leiden clustering at resolution 0.5 identified 23 clusters. Cell-type assignment did not rely on these clusters: the dataset ships curated cell-type labels, and astrocytes were extracted on that label, so the whole-transcriptome clustering serves only as a visual overview. The dataset comprised 11 cell types, with glutamatergic neurons (71,037 cells, 49.4\%) and oligodendrocytes (20,377 cells, 14.2\%) the most abundant. Astrocytes comprised 17,794 cells (12.4\%), consistent with expected proportions in mouse motor cortex.
 
 \subsection{Astrocyte Subtype Identification}
-Sub-clustering of the 17,794 isolated astrocytes at Leiden resolution 0.4 identified 7 clusters, which were annotated to four canonical subtypes (Figure~\ref{fig:umap}):
+\textbf{Sex-linked genes must be excluded before clustering.} Retaining sex-linked genes in the HVG set partitioned astrocytes primarily by donor sex: the two largest clusters were 96.9\% female and 97.8\% male respectively, together accounting for 63\% of all astrocytes. The cluster count was also unstable with respect to resolution under these conditions, falling from 7 clusters at resolution 0.3 to 5 at 0.4 before returning to 7 at 0.5 --- non-monotonic behaviour indicating that Leiden was settling into different local optima rather than refining a stable hierarchy. Excluding five sex-linked genes (\textit{Xist}, \textit{Tsix}, \textit{Ddx3y}, \textit{Eif2s3y}, \textit{Uty}) from HVG selection, 5 of 2,000 genes, removed both problems: sex composition became balanced in every cluster but one, and the resolution curve became monotonic (6, 7, 7, 9 clusters at resolutions 0.3, 0.4, 0.5, 0.6). All results below use the sex-corrected clustering.
+
+Sub-clustering of the 17,794 isolated astrocytes at Leiden resolution 0.4 identified 7 clusters, which were annotated to four subtypes (Figure~\ref{fig:subtypes}) by scoring every cluster against canonical marker panels (Table~\ref{tab:scores}):
 
 \begin{itemize}
-  \item \textbf{Grey matter} (clusters 0, 4): Enriched for \textit{Gria2} (AMPA receptor subunit), \textit{Cst3}, and \textit{Apoe}, representing homeostatic cortical astrocytes.
-  \item \textbf{Perisynaptic} (cluster 1): Defined by high \textit{Slc7a10} (alanine/serine transporter enriched at perisynaptic processes) and \textit{Grip1} (glutamate receptor-interacting protein).
-  \item \textbf{White matter} (cluster 2): Marked by \textit{Clu} (clusterin) and \textit{Id3}, both canonical white matter astrocyte markers.
-  \item \textbf{Reactive} (clusters 3, 5, 6): Defined by elevated \textit{Gfap}, \textit{Aqp4}, and interferon response genes \textit{Stat2} and \textit{Ifit3}, indicating activation states including an interferon-stimulated reactive subpopulation.
+  \item \textbf{Grey matter} (clusters 0, 4, 5; 8,550 cells, 48.0\%): \textit{Gria2} (98.8\% of cells), \textit{Trpm3} (98.5\%) and \textit{Slc7a10} (88.5\%) with low \textit{Gfap} (11.2\%) --- homeostatic cortical astrocytes.
+  \item \textbf{Perisynaptic} (cluster 1; 4,087 cells, 23.0\%): \textit{Grm3} (98.3\%) and \textit{Grip1} (36.8\%), the highest \textit{Grip1} of any cluster.
+  \item \textbf{White matter} (clusters 2, 3; 5,104 cells, 28.7\%): \textit{Clu} (94.9\%), \textit{Id3} (48.5\%) and \textit{Myoc} (32.4\%), with depleted \textit{Slc7a10} (64.0\%, and 12.5\% in cluster 3).
+  \item \textbf{Interferon-responsive} (cluster 6; 53 cells, 0.3\%): \textit{Stat1} and \textit{Stat2} (83.0\%), \textit{Ifit3} (77.4\%), \textit{Ifit1} (64.2\%), \textit{Isg15} (50.9\%).
 \end{itemize}
 
-Notably, two clusters (0 and 4) were separated by sex-linked gene expression (\textit{Xist} enriched in cluster 0; \textit{Uty} and \textit{Eif2s3y} enriched in cluster 4), consistent with known sex-biased transcriptomic variation in astrocytes. Both were assigned to the Grey matter subtype.
+\textbf{No reactive-gliosis population is present.} Cluster 3 (1,643 cells) expresses \textit{Gfap} in 99.6\% of its cells and would, on that basis alone, be called reactive. But \textit{Gfap} is equally the canonical marker of fibrous white-matter astrocytes, and the injury-induced genes are effectively absent from cluster 3: \textit{Lcn2} 0.1\%, \textit{C3} 0.0\%, \textit{Steap4} 0.1\%, \textit{Nes} 1.2\%, \textit{Serpina3n} 10.2\%. Scored against marker panels it reaches $+2.11$ for \textit{Gfap}-high and $+1.37$ for white matter but only $+0.19$ for reactive; with \textit{Myoc} at 98.3\% and \textit{Slc7a10} at 12.5\%, it is fibrous white matter. This is the expected result for uninjured adult brain, and we withdraw the reactive subtype reported in an earlier version of this work. The only activated population is the 53-cell interferon cluster, too small for well-powered statistics.
 
-\begin{figure}[h]
-  \centering
-  \includegraphics[width=\linewidth]{figures/03a_umap_astrocyte_clusters.png}
-  \caption{UMAP of the 17,794 isolated astrocytes coloured by Leiden cluster (resolution = 0.4), showing 7 sub-clusters.}
-  \label{fig:umap}
-\end{figure}
+\begin{table}[h]
+\centering
+\caption{Canonical subtype scores per cluster (mean $z$-score of each marker panel). Cluster 3 scores high for \textit{Gfap} and white matter but near zero for reactive.}
+\label{tab:scores}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Cluster} & \textbf{Grey} & \textbf{White} & \textbf{\textit{Gfap}-hi} & \textbf{React.} & \textbf{IFN} \\
+\midrule
+0 ($n{=}5{,}937$) & $+0.16$ & $-0.25$ & $-0.42$ & $-0.03$ & $-0.06$ \\
+1 ($n{=}5{,}123$) & $+0.03$ & $-0.24$ & $-0.35$ & $-0.02$ & $-0.04$ \\
+2 ($n{=}4{,}097$) & $-0.03$ & $+0.23$ & $+0.33$ & $-0.02$ & $-0.03$ \\
+3 ($n{=}1{,}684$) & $-0.57$ & $+1.10$ & $+1.69$ & $+0.19$ & $+0.24$ \\
+4 ($n{=}609$)     & $+0.07$ & $+0.01$ & $+0.17$ & $-0.01$ & $-0.05$ \\
+5 ($n{=}294$)     & $-0.05$ & $-0.38$ & $-0.25$ & $-0.02$ & $-0.02$ \\
+6 ($n{=}50$)      & $-0.08$ & $+0.03$ & $+0.31$ & $+0.26$ & $\mathbf{+5.92}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One cluster remains sex-skewed after correction (cluster 5, 294 cells, 99.0\% female). It is assigned to Grey matter on its marker profile, and because it represents 1.7\% of astrocytes it does not materially affect the subtype-level results; we flag it rather than exclude it.
 
 \begin{figure}[h]
   \centering
   \includegraphics[width=\linewidth]{figures/03c_umap_astrocyte_subtypes.png}
-  \caption{UMAP of astrocyte sub-clusters coloured by manually annotated subtype labels: Grey matter, White matter, Perisynaptic, and Reactive.}
+  \caption{UMAP of the 17,794 astrocytes, coloured by subtype assigned from marker-panel scores: Grey matter (8,550), White matter (5,104), Perisynaptic (4,087) and Interferon-responsive (53). The reactive label reported in an earlier version of this work is withdrawn; see Section~\ref{sec:reactive}.}
   \label{fig:subtypes}
 \end{figure}
 
@@ -131,31 +209,23 @@ All three Neuroligin isoforms (Nlgn1, Nlgn2, Nlgn3) were detected in mouse motor
 
 \begin{table}[h]
 \centering
-\caption{Significant differential expression results for Neuroligin isoforms across astrocyte subtypes (FDR $<$ 0.05).}
+\caption{Significant differential expression for Neuroligin isoforms across astrocyte subtypes (Wilcoxon rank-sum, one-vs-rest, BH-corrected, FDR $<$ 0.05). log$_2$FC is computed on the linear expression scale. ``\% in'' and ``\% out'' give the fraction of cells with non-zero detection inside and outside the subtype. Generated directly from \texttt{results/04\_nlgn\_differential\_expression.csv}.}
 \label{tab:de}
-\begin{tabular}{llrr}
-\toprule
-\textbf{Gene} & \textbf{Subtype} & \textbf{log$_2$FC} & \textbf{FDR} \\
-\midrule
-Nlgn1 & Reactive     & $-0.188$ & $< 10^{-300}$ \\
-Nlgn1 & Grey matter  & $+0.064$ & $< 10^{-244}$ \\
-Nlgn2 & Reactive     & $+0.488$ & $9.67 \times 10^{-16}$ \\
-Nlgn1 & White matter & $-0.015$ & $1.23 \times 10^{-12}$ \\
-Nlgn3 & Reactive     & $+0.383$ & $5.88 \times 10^{-12}$ \\
-Nlgn2 & Grey matter  & $-0.231$ & $2.19 \times 10^{-6}$ \\
-Nlgn3 & Grey matter  & $-0.105$ & $1.57 \times 10^{-2}$ \\
-Nlgn2 & White matter & $-0.111$ & $3.57 \times 10^{-2}$ \\
-Nlgn1 & Perisynaptic & $+0.014$ & $3.73 \times 10^{-2}$ \\
-\bottomrule
-\end{tabular}
+\input{tables/table1_nlgn_de}
 \end{table}
 
-The most prominent finding was the significant upregulation of both \textbf{Nlgn2} (log$_2$FC = +0.488) and \textbf{Nlgn3} (log$_2$FC = +0.383) in Reactive astrocytes. Conversely, \textbf{Nlgn1} was downregulated in Reactive astrocytes and modestly enriched in Grey matter astrocytes, suggesting it is predominantly a feature of homeostatic cortical astrocytes. Nlgn1 showed a small but significant enrichment in Perisynaptic astrocytes, consistent with its role at excitatory synapses. The mean expression heatmap confirmed these patterns, with Reactive astrocytes displaying the highest Nlgn2 and Nlgn3 expression across all subtypes (Figure~\ref{fig:heatmap}).
+Three features of Table~\ref{tab:de} are worth stating directly.
+
+\textbf{Only Nlgn1 survives control for sequencing depth.} Library size differs across subtypes (Kruskal--Wallis $p < 10^{-300}$), so a one-vs-rest test confounds subtype with depth. Estimating each effect within deciles of total counts and combining across strata, three results remain: Nlgn1 is enriched in grey matter (log$_2$FC $= +0.226$, $p = 2.3\times10^{-96}$) and depleted in white matter ($-0.175$, $p = 2.6\times10^{-49}$) and perisynaptic astrocytes ($-0.113$, $p = 4.2\times10^{-18}$). Every Nlgn2 result falls away: white matter drops from $+0.105$ to $+0.040$ ($p = 0.12$) and the perisynaptic effect to $p = 0.25$. The Nlgn2 enrichment in interferon-responsive astrocytes ($+0.989$) cannot be assessed this way at all, because 50 cells do not populate ten depth strata. \textit{Nlgn3 reaches significance in no subtype, before or after this control.}
+
+\textbf{The effect sizes are small.} The largest surviving fold change is $2^{0.226} = 1.17\times$. These reach significance because $n = 17{,}794$, not because the differences are large, and we report fold change and detection fraction alongside FDR so that this is visible rather than obscured.
+
+\textbf{Detection rates differ sharply between isoforms.} Nlgn1 is detected in 99.6--99.8\% of astrocytes in every subtype, Nlgn2 in 15--18\% and Nlgn3 in 26--31\%. Section~\ref{sec:replication} shows that this is biological rather than technical, which is what makes the Nlgn2 and Nlgn3 nulls hard to interpret rather than simply negative. The subtype means (Figure~\ref{fig:heatmap}) and per-cell feature plots (Figure~\ref{fig:feature}) show the same patterns without binning, and make the difference in detection between Nlgn1 and the other two isoforms plain.
 
 \begin{figure}[h]
   \centering
   \includegraphics[width=\linewidth]{figures/04c_heatmap_nlgn_by_subtype.png}
-  \caption{Heatmap of mean log-normalised Neuroligin isoform expression per astrocyte subtype. Reactive astrocytes show the highest Nlgn2 and Nlgn3 expression; Grey matter astrocytes show the highest Nlgn1 expression.}
+  \caption{Mean log-normalised Neuroligin isoform expression per astrocyte subtype. Nlgn1 is highest in grey-matter astrocytes; Nlgn2 and Nlgn3 are highest in white matter. Note the differing scales: Nlgn1 is detected in 99.6\% of astrocytes, Nlgn2 and Nlgn3 in 13--31\%.}
   \label{fig:heatmap}
 \end{figure}
 
@@ -166,49 +236,212 @@ The most prominent finding was the significant upregulation of both \textbf{Nlgn
   \label{fig:feature}
 \end{figure}
 
-\subsection{Nlgn1 Co-expression Module and Pathway Enrichment}
-Pearson co-expression analysis of the top 503 expressed genes identified an 83-gene Nlgn1 co-expression module (hierarchical clustering, $|r| > 0.15$). The resulting network comprised 83 nodes and 2,681 edges, indicating dense co-expression relationships. GO enrichment analysis using g:Profiler identified \textbf{343 significant biological terms} (FDR $<$ 0.05) within the Nlgn1 module, spanning categories including synaptic signaling, glutamate receptor activity, ion transport, and astrocyte metabolic regulation. The enrichment of synaptic transmission terms in a module defined by an astrocytic Neuroligin isoform supports a model in which Nlgn1 participates in astrocyte-synapse signaling programs in the motor cortex (Figure~\ref{fig:network} and Figure~\ref{fig:go}).
+\subsection{Co-expression Is Uninterpretable at These Detection Rates}
+Correlating every gene expressed in at least 10\% of astrocytes (7,692 genes; the earlier restriction to highly variable genes was an error, since no Neuroligin is highly variable here) and controlling for sequencing depth, Nlgn1 falls in a 404-gene module whose strongest partners are \textit{Lsamp} ($r = +0.30$), \textit{Gpc5} ($+0.29$), \textit{Nrxn1} ($+0.27$), \textit{Rora} ($+0.27$) and \textit{Cadm2} ($+0.27$), and which is anti-correlated with \textit{Gfap} ($-0.26$) and \textit{Apoe} ($-0.30$). That \textit{Nrxn1}, the canonical trans-synaptic Neuroligin partner, is among them is the most suggestive single observation in this study. \textit{Nlgn2} and \textit{Nlgn3} correlate with no gene above $|r| = 0.040$ and $0.044$ respectively.
+
+It would be easy to present this as isoform-specific modularity. It is not, and the reason is worth reporting. We measured the method's sensitivity directly, by sweeping detection-rate bins and asking what fraction of genes in each bin acquires \emph{any} partner above $|r| = 0.15$ (Table~\ref{tab:floor}). Sensitivity is strongly monotonic in detection rate: 98\% of genes detected in $>95\%$ of cells have a partner, against 10--17\% of genes in the bins containing Nlgn2 (16.4\%) and Nlgn3 (28.7\%). At those detection rates the estimator mostly returns nothing regardless of the underlying biology, so the Nlgn2 and Nlgn3 nulls carry no information about those isoforms. Conversely Nlgn1's 206 partners sit almost exactly at its bin median of 212, so its module is typical for a gene of its abundance rather than distinctive --- the identity of its partners is interesting, their number is not. The module is shown in Figure~\ref{fig:network}; it describes Nlgn1, since Nlgn2 and Nlgn3 have none to draw.
+
+We flag two nulls that we tried and discarded, because both are wrong in ways that are easy to miss. A uniform permutation null over random gene sets reports this module as $13.7\times$ enriched ($p = 1.0\times10^{-4}$), but it is inflated: the gene universe is mostly sparse genes, so any set of abundant genes beats it. A detection-matched null instead reports Nlgn1 as unremarkable, but it is deflated, because at high detection the matched genes are drawn from Nlgn1's own neighbourhood --- the "controls" turn out to be \textit{Nrxn1}, \textit{Gpc5} and \textit{Cadm2}. The sensitivity floor avoids both failure modes and is what we report.
+
+\begin{table}[h]
+\centering
+\caption{Co-expression sensitivity as a function of detection rate (depth-controlled partial correlation, $|r| > 0.15$). Generated from \texttt{results/05\_detection\_floor.csv}.}
+\label{tab:floor}
+\small
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Detection} & \textbf{Genes} & \textbf{\% with a partner} & \textbf{Median max $|r|$} \\
+\midrule
+10--20\%  & 3{,}049 & 17\% & 0.057 \\
+20--30\%  & 1{,}693 & 10\% & 0.059 \\
+30--40\%  & 1{,}020 & 20\% & 0.070 \\
+40--60\%  & 1{,}116 & 40\% & 0.107 \\
+60--80\%  &   494 & 50\% & 0.151 \\
+80--95\%  &   211 & 82\% & 0.237 \\
+95--100\% &   109 & 98\% & 0.402 \\
+\midrule
+\multicolumn{4}{l}{\textit{Nlgn2} 16.4\%, \textit{Nlgn3} 28.7\%: 0 partners each} \\
+\multicolumn{4}{l}{\textit{Nlgn1} 99.7\%: 206 partners (bin median 212)} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[h]
   \centering
   \includegraphics[width=\linewidth]{figures/05b_coexpr_network.png}
-  \caption{Co-expression network graph of the 83-gene Nlgn1 module (2,681 edges, $|r| > 0.15$). Node size reflects degree centrality; Nlgn1 (ENSMUSG00000063887) is highlighted.}
+  \caption{Co-expression network of the 404-gene module containing Nlgn1, drawn over all 7,692 expressed genes. Node size reflects degree centrality. Nlgn2 and Nlgn3 correlate with no gene above $|r| = 0.044$ and are singletons. Section~\ref{sec:specificity} shows this module is not specific to Nlgn1.}
   \label{fig:network}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/05c_GO_enrichment.png}
-  \caption{Top Gene Ontology and pathway enrichment terms for the 83-gene Nlgn1 co-expression module (g:Profiler, FDR $<$ 0.05). Terms are ranked by significance.}
-  \label{fig:go}
-\end{figure}
+  \includegraphics[width=\linewidth]{figures/09_nuclear_retention.png}
+  \caption{Nlgn1 is nuclear-retained; Nlgn2 and Nlgn3 are not. \textbf{Left:} detection rate in nuclei against detection in whole cells, pooled over five single-nucleus and four single-cell datasets. Squares mark transcripts of known localisation, used to calibrate the measure. Most genes fall below the diagonal. \textbf{Right:} Nlgn1's nuclear enrichment against the 456 genes matched to it on whole-cell detection; matching on the whole-cell arm avoids the circularity of matching on the nuclear one.}
+  \label{fig:nuclear}
+\end{figure*}
 
 %% ─────────────────────────────────────────────────────────────────
+\subsection{Which Astrocytes Express Nlgn3?}
+\label{sec:positive}
+Because correlation has no power at Nlgn3's detection rate, the better-posed question is categorical: Nlgn3 is detected in 5,108 of 17,794 astrocytes (28.7\%), so those cells can be compared against the rest. This comparison has a confound that will generate a long and entirely spurious gene list if ignored --- a cell with more counts is more likely to register a non-zero value for any gene --- and here the confound is severe, with the Nlgn3-positive fraction rising from 13.6\% to 43.5\% across depth deciles. We therefore ran the test within depth deciles, and in addition repeated the whole procedure on genes chosen to match Nlgn3's detection rate.
+
+Splitting on Nlgn3 yields 106 differentially expressed genes at FDR $< 0.05$. Splitting on a detection-matched control gene yields a median of 1{,}159 (range 11 to 4{,}164), and 9 of 12 controls exceed 106. The Nlgn3-positive population is therefore \emph{less} transcriptionally distinctive than a population defined by an arbitrary gene of the same sparsity. Consistent with this, the Nlgn3-positive fraction is nearly uniform across subtypes (grey matter 28.3\%, perisynaptic 28.0\%, white matter 29.9\%), and 4{,}021 of the 5{,}108 positive cells carry exactly one Nlgn3 count. We find no Nlgn3-defined astrocyte population.
+
+We stress what the control contributes here. Reported on its own, ``106 genes differentially expressed between Nlgn3-positive and Nlgn3-negative astrocytes, FDR $< 0.05$, depth-stratified'' is a defensible-looking result, and we would have believed it. It is the control that shows it to be the floor of a procedure that returns an order of magnitude more for arbitrary genes.
+
+\subsection{Testing the Positive Findings Against the Same Control}
+\label{sec:specificity}
+Applying the control to the two findings we were inclined to report leaves neither standing.
+
+\textbf{Nlgn1's adhesion-enriched module.} Nlgn1's 206 depth-controlled partners include ten trans-synaptic adhesion molecules --- \textit{Nrxn1}, \textit{Cadm1}, \textit{Cadm2}, \textit{Lsamp}, \textit{Ntm}, \textit{Gpc5}, \textit{Ctnnd2}, \textit{Cdh10}, \textit{Pcdh7}, \textit{Pcdh9} --- against 0.72\% such genes in the background, an odds ratio of 8.63 ($p = 1.3\times10^{-6}$, Fisher). That \textit{Nrxn1} is the canonical trans-synaptic Neuroligin partner makes this the most tempting observation in the study. But detection-matched control genes show a median odds ratio of 6.53, and 7 of 23 match or exceed Nlgn1 (empirical $p = 0.33$). Abundant astrocytic genes co-express with an adhesion-enriched module by default; Nlgn1 is in it, but ``Nlgn1 co-expresses with \textit{Nrxn1}'' is not by itself evidence of a specific relationship.
+
+\textbf{Nlgn1's grey-matter enrichment.} This is statistically unambiguous and survives depth stratification ($+0.226$, $p = 2.3\times10^{-96}$). Its magnitude, however, is ordinary: across 40 detection-matched control genes the median maximum subtype difference is 0.288, and 29 of 40 exceed Nlgn1's 0.226, including the canonical subtype markers \textit{Apoe} (1.651), \textit{Cst3} (1.097) and \textit{Sparcl1} (0.879). Both statements should be made together. Nlgn1 does differ between astrocyte populations, and the difference is real; it is not large enough to call Nlgn1 a marker of grey-matter astrocytes, and a reader comparing it against the genes that do mark those populations would find it unremarkable.
+
+\subsection{Replication Across Eleven Datasets}
+\label{sec:replication}
+
+We repeated the detection measurement and, where possible, the reactive-state
+test on ten further mouse datasets drawn from CZ CELLxGENE Discover: every
+mouse brain dataset we could find that annotates astrocytes and carries
+whole-transcriptome RNA-seq, spanning cortex, hippocampus, cerebellum,
+hypothalamus and spinal cord; 10x 3' v1, v2 and v3, Drop-seq and SMART-seq
+v4; single nuclei and whole cells; and normal tissue, spinal cord injury,
+glioblastoma and the 5XFAD model of Alzheimer's disease. Detection rates are
+given in Table~\ref{tab:replication}.
+
+\input{tables/table3_replication}
+
+The sparse detection of Nlgn2 and Nlgn3 is not specific to our dataset. Across
+the datasets with median depth above 2{,}500 counts per astrocyte, Nlgn3 is
+detected in 14--36\% of astrocytes and Nlgn2 in 6--34\%, against 99\% or more
+for Nlgn1 in every single-nucleus dataset. The pattern survives changes of
+region, age, platform, chemistry and disease state.
+
+\subsection{Reactive Astrocytes, Where They Exist}
+
+Our primary dataset contains no reactive-gliosis population, and we had
+treated that as a limitation. Two of the replication datasets contain one.
+In spinal cord injury, one astrocyte cluster carries \textit{Lcn2} in 22\% of
+its cells against 0.5\% elsewhere and \textit{Serpina3n} in 45\%, and a second
+carries \textit{C3} in 32\% against 0.6\%; in glioblastoma, one cluster carries
+\textit{Lcn2}, \textit{C3}, \textit{Timp1}, \textit{Osmr} and \textit{Cd44} at
+5-fold or more above baseline. These are unambiguous reactive signatures, and
+we caution that a mean $z$-score over a sparse marker panel does not find them:
+in shallow data every marker is near zero, and our own $z$ threshold rejected
+the spinal cord clusters at $z = 0.48$. Marker prevalence relative to the
+least-reactive cluster is the criterion that works.
+
+In neither dataset does any Neuroligin isoform change in the reactive
+population beyond what detection-matched control genes do. In spinal cord
+injury Nlgn1 is flat ($\log_2$FC $+0.098$, $p = 0.31$) and Nlgn2 and Nlgn3,
+detected in 1.2\% and 4.0\% of astrocytes at 830 counts per cell, are not
+measurable at all. In glioblastoma Nlgn1 falls sharply ($\log_2$FC $-3.17$,
+$p = 2.5\times10^{-4}$, exceeding 92\% of matched controls), but the cells
+annotated as astrocytes there co-express \textit{Olig1} (68\%), \textit{Sox2}
+(68\%), \textit{Egfr} (41\%) and \textit{Pdgfra} (35\%), so their identity is
+mixed and we do not interpret the decrease. We report it as a lead.
+
+\subsection{Nuclear Retention Explains the Isoform Asymmetry}
+\label{sec:nuclear}
+
+One observation in Table~\ref{tab:replication} does not follow sequencing
+depth. Nlgn1 is detected in 99\% of astrocytes in every single-nucleus dataset
+but in 15--39\% of astrocytes in whole-cell datasets that are as deep or
+deeper: 34\% in glioblastoma at 6{,}588 counts per cell, against 99\% in
+cerebellum at 3{,}787. Nlgn2 and Nlgn3 show no such gap (Figure~\ref{fig:nuclear}).
+
+We tested this directly. Pooling astrocyte detection rates over five
+single-nucleus and four single-cell datasets, we scored each of 11{,}670 genes
+by $\log_2$(nuclear detection / whole-cell detection). Most genes are detected
+\textit{less} in nuclei --- the genome-wide median is $-0.70$ --- so positive
+values are the exception. To check that the score measures localisation and not
+something else, we applied it to transcripts whose localisation is known: the
+nuclear-retained lncRNAs \textit{Snhg11}, \textit{Meg3} and \textit{Neat1} rank
+in the top 0.7\%, 3.4\% and 16.5\% of genes matched on whole-cell detection,
+while cytoplasmic \textit{Actb} is unremarkable at 44\%. \textit{Malat1} is
+uninformative here because it is detected in 98.6\% of whole cells and cannot
+show a ratio.
+
+Nlgn1 scores $+1.19$, against a median of $-0.95$ for the 456 genes matched to
+it on whole-cell detection. Only $0.4\%$ of those genes are more nuclear ---
+a stronger result than \textit{Snhg11}, \textit{Meg3} or \textit{Neat1} obtain
+on the same test. Nlgn2 ($-0.87$, 60.7\% of matched genes more nuclear) and
+Nlgn3 ($-0.47$, 44.4\%) are ordinary. We match on the whole-cell arm
+deliberately: matching on nuclear detection would be circular, since nuclear
+detection is half of the ratio under test. The result holds when any single
+dataset is dropped, with Nlgn1 between 0.1\% and 1.4\% across all nine
+leave-one-out replicates and Nlgn2 and Nlgn3 never below 38\%.
+
+This is the one positive finding in this study that survives a
+detection-matched control, and it reinterprets the premise the study began
+with. The asymmetry that motivated an isoform-specific account of astrocytic
+Neuroligin function --- Nlgn1 ubiquitous, Nlgn2 and Nlgn3 sparse --- is to a
+substantial degree a property of the preparation rather than of astrocytes. In
+whole cells the three isoforms are detected at comparable rates. Any
+single-nucleus study of this gene family will over-represent Nlgn1, and
+comparisons between studies using different preparations are measuring
+partly different things.
+
+We state the main limitation plainly: the two arms are different datasets, so
+region, age and condition are not separable from preparation. Closing that gap
+needs paired single-cell and single-nucleus libraries from one tissue, which
+we propose as the decisive experiment.
+
 \section{Discussion}
 
-\subsection{Neuroligin Isoforms Mark Distinct Astrocyte States}
-Our analysis reveals that Neuroligin isoforms are differentially expressed across astrocyte subtypes in the mouse motor cortex, suggesting isoform-specific functional roles in glial biology. The preferential expression of Nlgn1 in Grey matter astrocytes, combined with its enrichment in a co-expression module associated with synaptic signaling, is consistent with a role in maintaining excitatory synapse contacts at perisynaptic astrocyte processes under homeostatic conditions. Nlgn1's known role in organizing excitatory postsynaptic densities \cite{sudhof2008neuroligin} may extend to astrocytic membrane domains that contact glutamatergic synapses.
+\subsection{What the Asymmetry Was}
+We had expected to establish the premise an isoform-specific model of astrocytic Neuroligin function requires \cite{sakers2026neuroligin2}: that the isoforms are unevenly deployed across astrocyte populations. We did not. Nlgn1's grey-matter enrichment is statistically unambiguous but smaller than that of most comparably abundant genes, and neither Nlgn2 nor Nlgn3 shows a subtype difference that survives depth stratification. Where we have the power to test the prediction --- Nlgn1 --- the effect is present but ordinary; where it matters most --- Nlgn3, the autism-associated isoform --- we cannot test it at all. Section~\ref{sec:nuclear} supplies the reason the isoforms looked different in the first place, and it is not a difference between astrocyte populations.
 
-\subsection{Reactive Upregulation of Nlgn2 and Nlgn3}
-The most striking finding of this study is the significant upregulation of Nlgn2 and Nlgn3 in Reactive astrocytes. Reactive astrogliosis is a state of astrocyte activation triggered by injury, inflammation, or disease, characterized by transcriptional reprogramming and morphological changes \cite{liddelow2017neurotoxic}. The shift in Neuroligin expression profile --- from Nlgn1-dominant in homeostatic astrocytes to Nlgn2/3-enriched in reactive states --- may reflect changes in the types of synaptic contacts that reactive astrocytes form or modulate. Nlgn2's established role at inhibitory synapses \cite{varoqueaux2006neuroligins} raises the possibility that reactive astrocytes upregulate inhibitory synapse-associated machinery, potentially contributing to the synaptic imbalance observed in neurological conditions involving reactive gliosis.
+This bears on the functional disagreement weakly and in one direction. If astrocytic Neuroligins acted in a restricted subpopulation, the most accessible signature would be uneven expression across populations, and that is what we fail to find --- consistent with the absence of a deletion phenotype \cite{golf2026deletion, qin2025astrocytic}. It does not refute a population-specific model: expression and function need not align, protein may be regulated post-transcriptionally, and a population too small to detect here would escape us. We claim only that the transcriptional prediction we could test did not hold. We add that any comparison between a nuclei-based and a cells-based study of these isoforms is confounded by preparation, which may itself contribute to the disagreement.
 
-The identification of an interferon-stimulated reactive subpopulation (cluster 6, marked by \textit{Stat2} and \textit{Ifit3}) within the Reactive subtype suggests that the observed Nlgn2/3 upregulation may be heterogeneous, with different reactive states potentially driving expression of different isoforms. Future work with higher-resolution subclustering or pseudotime trajectory analysis could dissect these contributions.
+\subsection{On Reactive Populations}
+\label{sec:reactive}
+We had expected to characterize Neuroligin expression across reactive astrocytes, and we report that our primary dataset contains no reactive population to characterize --- though two replication datasets do, and the isoforms do not change in those either (Section~\ref{sec:replication}). The distinction turns on \textit{Gfap}, which is elevated both in reactive astrocytes and in fibrous white-matter astrocytes and therefore cannot identify either on its own. Adding the injury-induced markers settles it: \textit{Lcn2}, \textit{C3}, \textit{Steap4} and \textit{Nes} are essentially undetected in the \textit{Gfap}-high cluster, which instead carries high \textit{Myoc} and depleted perisynaptic markers. Reactive astrogliosis is a response to injury, inflammation or disease \cite{liddelow2017neurotoxic}; an uninjured adult cortex should not contain a 1,643-cell reactive compartment, and it does not.
+
+We draw a methodological point from this. A subtype assignment made by reading a marker dot plot --- the workflow this pipeline originally prescribed --- is vulnerable precisely where marker panels overlap, and \textit{Gfap} is the overlapping marker that matters most for astrocytes. Scoring clusters against full panels, including panels expected to score near zero, makes the negative evidence visible: cluster 3 reaches $+2.11$ for \textit{Gfap}-high and $+0.19$ for reactive, and the gap between those numbers is the finding. We now emit these scores as a table rather than relying on visual inspection.
+
+The one genuinely activated population, the 53-cell interferon-responsive cluster, is unambiguous in character (\textit{Ifit1}, \textit{Ifit3}, \textit{Stat1}, \textit{Stat2}, \textit{Isg15}) but far too small for differential expression, and no isoform reached significance in it. We took that as an instruction to find such a dataset rather than as a limitation to declare, and the spinal cord injury and glioblastoma datasets supply the test: in genuine reactive populations, identified by injury-marker prevalence rather than by \textit{Gfap}, no isoform moves beyond its detection-matched controls.
 
 \subsection{Limitations}
-Several limitations of this study should be noted. First, single-nucleus RNA-seq captures nuclear RNA, which may underrepresent cytoplasmic transcripts including those for synapse-localized proteins. Second, the Allen Brain Cell Atlas motor cortex dataset does not include spatial information, preventing direct localization of Neuroligin-expressing astrocytes relative to specific synapse types. Third, the sex-driven cluster separation observed in Grey matter clusters highlights the need for sex-stratified analyses in future studies. Finally, co-expression does not imply co-regulation or physical interaction, and the Nlgn1 co-expression module requires experimental validation.
+Several limitations should be stated plainly, because they bound what this analysis can claim.
+
+\textbf{This study is correlative and cannot establish function.} Every result here is a difference in measured transcript abundance between cell groups in a cross-sectional atlas. It does not show that Neuroligins do anything in astrocytes. That question has been addressed directly by conditional-knockout work, and the answer is contested \cite{golf2026deletion, qin2025astrocytic, sakers2026neuroligin2}; nothing in an expression map adjudicates it. What an expression map can do is tell functional studies where to look, and show whether a uniform deletion strategy is likely to average over heterogeneous populations.
+
+\textbf{Transcript abundance is not protein abundance or localization.} Neuroligins act at membranes, and both knockout studies that examined protein found it unevenly distributed within astrocytes --- enriched in the cell body rather than fine processes in Bergmann glia \cite{qin2025astrocytic}. A subtype difference in mRNA need not produce a corresponding difference in surface protein where it matters.
+
+\textbf{Single-nucleus sequencing underrepresents cytoplasmic transcripts}, including those trafficked to peripheral astrocyte processes --- precisely the compartment relevant to perisynaptic function. Nuclear capture may therefore systematically understate the isoform most locally translated.
+
+\textbf{No spatial information.} The dataset carries no coordinates, so Neuroligin-expressing astrocytes cannot be localized relative to specific synapse types, and the ``Perisynaptic'' subtype label rests on marker expression rather than on observed synaptic proximity.
+
+\textbf{Subtype labels are interpretations of clusters.} Astrocyte subtypes were assigned by inspecting marker genes in unsupervised clusters. Cluster identity depends on resolution, and the mapping from cluster to subtype is specific to this dataset --- cluster indices carry no meaning across datasets. The sex-driven separation observed among grey matter clusters shows that clustering also captures covariates unrelated to astrocyte state, and argues for sex-stratified analysis.
+
+\textbf{Single dataset, single region, single species.} Results come from one mouse primary motor cortex dataset. Whether these isoform patterns hold in other cortical regions, in other mouse datasets, or in human cortex is untested here.
+
+\textbf{Co-expression is not co-regulation.} Module membership reflects correlated abundance across cells, which can arise from shared cell-state variation rather than shared regulation, and carries no implication of physical interaction. Correlation-based modules are also sensitive to the gene-selection and correlation thresholds used.
 
 \subsection{Future Directions}
-Future work should validate Neuroligin protein localization in astrocyte subtypes using immunofluorescence or proximity ligation assays. Spatial transcriptomics datasets (e.g., MERFISH) could provide regional context for the observed expression patterns. Functional studies using astrocyte-specific Nlgn knockouts would directly test the role of these isoforms in astrocyte-synapse signaling. Extension of the AstroSynapse pipeline to human cortical datasets could assess conservation of these findings across species.
+The most informative next step follows directly from the discrepancy this paper is positioned against. If astrocytic Neuroligin function is population-specific, then pan-astrocyte deletion \cite{golf2026deletion} would be expected to produce a null result even where individual isoforms matter, because the manipulation is applied uniformly to populations in which expression is not uniform. That prediction is testable: subtype- or state-restricted deletion, targeted at the populations identified here as isoform-enriched, should produce phenotypes that uniform deletion does not.
+
+More immediately, Neuroligin protein localization across astrocyte subtypes should be validated by immunofluorescence or proximity ligation, since the transcript-protein gap is the weakest link between this analysis and any functional claim. Spatial transcriptomics (e.g.\ MERFISH) would supply the regional context this dataset lacks and test whether the ``Perisynaptic'' subtype is in fact perisynaptic. Replication in independent mouse cortical datasets, and extension to human cortex, would establish whether the isoform pattern is a property of this dataset or of astrocytes.
 
 %% ─────────────────────────────────────────────────────────────────
 \section{Conclusion}
 
-We present AstroSynapse, a computational pipeline for profiling Neuroligin isoform expression across astrocyte subtypes using single-cell RNA sequencing. Applied to mouse motor cortex data, our pipeline identifies four astrocyte subtypes and reveals a reactive-state-specific upregulation of Nlgn2 and Nlgn3, alongside Nlgn1 enrichment in homeostatic grey matter astrocytes. Co-expression network analysis places Nlgn1 within an 83-gene module enriched for synaptic and metabolic pathways. These findings implicate Neuroligin isoforms as molecular markers of astrocyte state transitions and suggest previously unrecognized roles for glial Neuroligins in synaptic remodeling during reactive gliosis. The AstroSynapse pipeline is open-source and generalizable to other scRNA-seq datasets and gene families of interest.
+We set out to map Neuroligin isoform expression across astrocyte subtypes and to test whether the isoforms are unevenly distributed, as a population-specific model of astrocytic Neuroligin function requires. In 159,738 nuclei from mouse primary motor cortex, with replication in two independent datasets, they are not. Nlgn1 is modestly enriched in grey-matter astrocytes; Nlgn2 and Nlgn3 show no subtype difference that survives stratification on sequencing depth, no co-expression partner above $|r| = 0.044$, and no transcriptional signature distinguishing Nlgn3-positive astrocytes from the rest.
+
+One positive result survives, and it is about the premise rather than the hypothesis. Nlgn1 transcripts are nuclear-retained to a degree exceeded by fewer than one gene in two hundred matched on whole-cell detection, and Nlgn2 and Nlgn3 are not. The isoform asymmetry that motivated this study, and that underwrites isoform-specific accounts of astrocytic Neuroligin function generally, is therefore substantially an artefact of single-nucleus preparation: in whole cells the three isoforms are detected at comparable rates. Studies of this gene family that use nuclei and studies that use cells are not measuring the same quantity, which is worth knowing before their results are compared.
+
+Alongside that we offer a set of calibrated negatives and the controls that produced them. Three analyses here generated results that looked reportable --- a 106-gene Nlgn3-positive signature, an adhesion-enriched Nlgn1 module containing \textit{Nrxn1}, and a grey-matter enrichment at $p = 2.3\times10^{-96}$ --- and in each case the identical procedure run on detection-matched genes showed the result to be at or below what an arbitrary gene produces. We give the null distributions, because the useful quantity is not our negative but the size of the artefact: a median of 1{,}159 spurious differential genes from splitting cells on a 29\%-detection gene, a median adhesion odds ratio of 6.53 for abundant genes, and a co-expression sensitivity falling from 98\% to 10--17\% across the detection range the isoforms occupy.
+
+Three confounds in this pipeline were invisible until specifically tested for, and we expect them to be common. Sex-linked genes partitioned 63\% of astrocytes in our primary dataset and donor age partitioned the replication dataset almost perfectly, so unsupervised astrocyte subtyping tracks the strongest donor covariate unless it is removed. \textit{Gfap} thresholding labelled fibrous white-matter astrocytes as reactive, and on inspection neither dataset contains a reactive population at all, so we withdraw the reactive-state Neuroligin signature we previously reported. And the portal convention of distributing normalised values in \texttt{adata.X} with counts in \texttt{adata.raw.X} silently produced doubly-normalised data in an earlier version of this work. The pipeline now emits detection-matched controls, subtype scores, cluster composition by sex and age, a sensitivity floor, and a count-integrality check as routine outputs. It is open-source and generalises to other datasets and gene families.
 
 %% ─────────────────────────────────────────────────────────────────
+\ifblind
+\else
 \begin{acks}
-The authors thank the Allen Institute for Brain Science for making the Allen Brain Cell Atlas publicly available, and the Chan Zuckerberg Initiative for the CellXGene platform.
+The authors thank the BRAIN Initiative Cell Census Network for generating and openly releasing the mouse primary motor cortex atlas, and the Chan Zuckerberg Initiative for the CZ CELLxGENE Discover platform.
 \end{acks}
+\fi
 
 %% ─────────────────────────────────────────────────────────────────
 \bibliographystyle{ACM-Reference-Format}

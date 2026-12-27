@@ -1,0 +1,7 @@
+symbol	subtype	log2fc	log_mean_diff	pct_group	pct_rest	pval_adj
+Nlgn1	Grey_matter	0.2363	0.1781	99.8	99.6	0
+Nlgn1	White_matter	-0.201	-0.1532	99.6	99.7	0
+Nlgn1	Perisynaptic	-0.112	-0.0737	99.6	99.7	4.213e-16
+Nlgn2	White_matter	0.1048	0.0173	18.4	15.6	0.0007435
+Nlgn2	Interferon	0.9889	0.1439	28.3	16.4	0.03515
+Nlgn2	Perisynaptic	-0.0458	-0.0112	15	16.9	0.03615

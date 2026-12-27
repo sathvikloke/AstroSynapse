@@ -29,7 +29,7 @@ pip install -r requirements.txt
 
 **Key dependencies:** `scanpy`, `anndata`, `numpy`, `pandas`, `scipy`, `matplotlib`, `seaborn`, `networkx`, `statsmodels`, `gprofiler-official`, `leidenalg`
 
-Python 3.8+ recommended.
+Python 3.10+ required (3.12 used for the reported results).
 
 ---
 
@@ -37,17 +37,42 @@ Python 3.8+ recommended.
 
 **1. Download a dataset**
 
-See `00_download_instructions.txt` for recommended datasets. The primary recommended dataset is:
+**To reproduce the paper**, use the dataset the reported results come from:
 
-> Bayraktar et al. (2020) — *Astrocyte layers in the mammalian cerebral cortex revealed by a single-cell in situ transcriptomic map* — GSE152371
+> BRAIN Initiative Cell Census Network — *An integrated transcriptomic and epigenomic
+> atlas of mouse primary motor cortex cell types*, dataset `10X_nuclei_v3_Broad`
+> (159,738 nuclei x 30,177 genes, 10x 3' v3, primary motor cortex)
+>
+> CZ CELLxGENE collection `ae1420fe-6630-46ed-8b3d-cc6056a66467`,
+> dataset `a9affc92-a291-4eb9-996f-147392132323`
 
-**2. Edit `config.py`**
+```bash
+mkdir -p data
+curl -L --fail --retry 3 \
+  -o data/brain_atlas.h5ad \
+  https://datasets.cellxgene.cziscience.com/49cb9246-f508-41b2-b90c-4d8313f539a3.h5ad
+```
+
+Bayraktar et al. (2020, GSE152371) is useful as an **independent replication set**, but it
+produces a different astrocyte clustering and so needs its own cluster-to-subtype mapping.
+See `00_download_instructions.txt`.
+
+**2. Check `config.py`**
+
+Already set for the paper's dataset:
 
 ```python
-DATA_PATH       = "data/your_file.h5ad"   # path to your downloaded .h5ad file
-SPECIES         = "mouse"                  # "mouse" or "human"
-ASTROCYTES_ONLY = True                     # True if file contains only astrocytes
+DATA_PATH       = "data/brain_atlas.h5ad"
+SPECIES         = "mouse"
+ASTROCYTES_ONLY = False    # this dataset contains all cell types
 ```
+
+**Gene identifiers.** This dataset labels genes with Ensembl IDs, not symbols. Neuroligin
+isoforms are resolved through `config.NLGN_ISOFORMS`, which maps each isoform to its
+Ensembl ID, and `config.FOCUS_ISOFORM` selects the isoform the co-expression analysis
+centres on. **Never match isoforms by substring** — `"3" in "ENSMUSG00000063887"` is
+`True`, and that ID is *Nlgn1*, not *Nlgn3*. An earlier version of `05_coexpression.py`
+did exactly this and silently analysed the wrong isoform.
 
 ---
 

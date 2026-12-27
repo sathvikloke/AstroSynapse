@@ -50,10 +50,89 @@ adata.obs_names = adata.obs_names.astype(str)
 adata.var_names_make_unique()
 
 # ── 2. Annotate mitochondrial genes ───────────────────────────────
-# Mouse gene names start with lowercase 'mt-'; human with 'MT-'
+# Mouse symbols start with lowercase 'mt-'; human with 'MT-'.
+#
+# ── 2b. Recover RAW COUNTS before any QC or normalisation ─────────
+# CELLxGENE-distributed .h5ad files follow a convention that is easy to
+# miss and silently corrupts everything downstream: adata.X holds data the
+# portal has ALREADY normalised, while adata.raw.X holds the integer counts.
+# Taking adata.X as counts means QC metrics are computed on normalised
+# values and normalisation is then applied a SECOND time, on top of itself.
+#
+# This pipeline previously did exactly that. The check below is therefore
+# not defensive boilerplate -- it is the fix for a real defect. We test
+# whether X is integer-valued and fall back to raw.X when it is not.
+def _is_integral(M, n=2000):
+    import scipy.sparse as _sp
+    blk = M[:n]
+    v = blk.data if _sp.issparse(blk) else _np_pre.asarray(blk).ravel()
+    v = v[v != 0]
+    if v.size == 0:
+        return True
+    return bool(_np_pre.allclose(v, _np_pre.round(v)))
+
+import numpy as _np_pre
+
+COUNTS_SOURCE = "X"
+if not _is_integral(adata.X):
+    if adata.raw is not None and _is_integral(adata.raw.X):
+        print("\n  adata.X is NOT integer-valued, but adata.raw.X is.")
+        print("  This file stores pre-normalised values in X (CELLxGENE "
+              "convention).")
+        print("  Using adata.raw.X as the count matrix.")
+        _raw = adata.raw.to_adata()
+        # Keep only genes present in both, preserving var metadata from .var
+        _shared = [g for g in adata.var_names if g in set(_raw.var_names)]
+        _raw = _raw[:, _shared].copy()
+        _obs = adata.obs.copy()
+        _var = adata.var.loc[_shared].copy()
+        adata = _raw
+        adata.obs = _obs
+        for _c in _var.columns:
+            adata.var[_c] = _var[_c].values
+        COUNTS_SOURCE = "raw.X"
+        print(f"  Count matrix: {adata.n_obs:,} cells x {adata.n_vars:,} genes")
+    else:
+        print("\n  WARNING: adata.X is not integer-valued and no integer "
+              "raw layer was found.")
+        print("  QC metrics and normalisation may be computed on already-"
+              "normalised data.")
+        COUNTS_SOURCE = "X (NON-INTEGER — SUSPECT)"
+else:
+    print("\n  adata.X is integer-valued; using it as the count matrix.")
+print(f"  COUNTS_SOURCE = {COUNTS_SOURCE}")
+
+# var_names may be Ensembl IDs rather than symbols, in which case the
+# prefix matches nothing, pct_counts_mt is 0 for every cell, and the
+# mitochondrial filter below silently becomes a no-op. Look for a symbol
+# column before falling back, and record what actually happened so the
+# methods section can state it truthfully.
 mt_prefix = "mt-" if config.SPECIES == "mouse" else "MT-"
-adata.var["mt"] = adata.var_names.str.startswith(mt_prefix)
-print(f"  Mitochondrial genes found: {adata.var['mt'].sum()}")
+
+_symbol_cols = [c for c in adata.var.columns
+                if c.lower() in ("gene_symbol", "gene_symbols", "symbol",
+                                 "feature_name", "gene_name", "gene_names")]
+
+_mt_source = "var_names"
+_mt_mask = adata.var_names.str.startswith(mt_prefix)
+
+if _mt_mask.sum() == 0 and _symbol_cols:
+    for _col in _symbol_cols:
+        _alt = adata.var[_col].astype(str).str.startswith(mt_prefix)
+        if _alt.sum() > 0:
+            _mt_mask, _mt_source = _alt.values, f"var['{_col}']"
+            break
+
+adata.var["mt"] = _mt_mask
+N_MT_GENES = int(adata.var["mt"].sum())
+MITO_FILTER_APPLIED = N_MT_GENES > 0
+
+print(f"  Mitochondrial genes found: {N_MT_GENES}  (matched on {_mt_source})")
+if not MITO_FILTER_APPLIED:
+    print(f"  WARNING: no genes match the '{mt_prefix}' prefix. "
+          f"pct_counts_mt will be 0 for all cells and the "
+          f"{config.MAX_MITO_PERCENT}% mitochondrial filter will NOT be "
+          f"applied. Report this in the methods section.")
 
 # ── 3. Compute QC metrics ─────────────────────────────────────────
 # Adds to adata.obs:
@@ -106,8 +185,16 @@ sc.pp.filter_cells(adata, min_genes=config.MIN_GENES_PER_CELL)
 sc.pp.filter_cells(adata, max_genes=config.MAX_GENES_PER_CELL)
 
 # Filter on mitochondrial percentage (boolean indexing, then copy to avoid
-# storing a view — views can cause issues in subsequent in-place operations)
-adata = adata[adata.obs["pct_counts_mt"] < config.MAX_MITO_PERCENT].copy()
+# storing a view — views can cause issues in subsequent in-place operations).
+# Only meaningful when mitochondrial genes were actually identified.
+if MITO_FILTER_APPLIED:
+    _n_pre_mt = adata.n_obs
+    adata = adata[adata.obs["pct_counts_mt"] < config.MAX_MITO_PERCENT].copy()
+    print(f"  Mito filter (<{config.MAX_MITO_PERCENT}%): "
+          f"removed {_n_pre_mt - adata.n_obs:,} cell(s)")
+else:
+    print(f"  Mito filter SKIPPED — no mitochondrial genes identified "
+          f"in this dataset.")
 
 sc.pp.filter_genes(adata, min_cells=config.MIN_CELLS_PER_GENE)
 
@@ -122,14 +209,16 @@ print(f"  Genes  : {n_genes_before:,}  →  {adata.n_vars:,}  "
 adata.layers["counts"] = adata.X.copy()
 
 # ── 7. Normalise and log-transform ────────────────────────────────
-# Normalise each cell to 10,000 total counts (CPM-like), then log1p.
+# Normalise each cell to 10,000 total counts (CP10K), then log1p.
+# NOTE: this is counts-per-10,000, NOT counts-per-million. The
+# methods section must say CP10K.
 sc.pp.normalize_total(adata, target_sum=1e4)
 sc.pp.log1p(adata)
 
 # Save the log-normalised values BEFORE scaling.
 # This layer is used downstream for co-expression analysis (not scaled data).
 adata.layers["log_norm"] = adata.X.copy()
-print("  Normalised (CPM) and log1p-transformed.")
+print("  Normalised (CP10K, target_sum=1e4) and log1p-transformed.")
 
 # ── 8. Identify highly variable genes (HVGs) ──────────────────────
 # HVGs capture the most informative genes for dimensionality reduction.
@@ -143,15 +232,41 @@ sc.pp.highly_variable_genes(
 n_hvg = adata.var["highly_variable"].sum()
 print(f"  Highly variable genes identified: {n_hvg:,}")
 
-# ── 9. Scale for PCA ──────────────────────────────────────────────
-# Scaling centres each gene to mean=0, std=1. This overwrites adata.X,
-# but the original log-normalised values are safely stored in adata.layers['log_norm'].
-sc.pp.scale(adata, max_value=10)
+# ── 9-10. Scale and PCA, on the HVG subset only ───────────────────
+# Scaling centres each gene to mean=0, std=1. Scaling adata.X in place
+# densifies the whole matrix: for this dataset that is
+# 159,738 x 30,177 float32 = 19.3 GB, which does not fit alongside the
+# sparse counts/log_norm layers in a typical 16-32 GB machine.
+#
+# PCA only ever uses the HVGs (use_highly_variable=True), and scaling is
+# per-gene, so scaling genes outside the HVG set cannot affect the HVG
+# columns. Scaling an HVG-only copy therefore yields an IDENTICAL PCA at
+# ~1/15th the memory (159,738 x N_TOP_HVG).
+#
+# adata.X is left holding log-normalised values. Every downstream script
+# (02, 03, 04) previously began by restoring X from layers['log_norm'],
+# so leaving it unscaled changes nothing for them.
+_hvg_mask = adata.var["highly_variable"].values
+_scaled = adata[:, _hvg_mask].copy()
+sc.pp.scale(_scaled, max_value=10)
+print(f"  Scaled HVG subset for PCA: {_scaled.shape[0]:,} x {_scaled.shape[1]:,}")
 
-# ── 10. PCA ───────────────────────────────────────────────────────
-# use_highly_variable=True (default when the column exists) restricts
-# PCA to the HVGs, which reduces noise from lowly-expressed genes.
-sc.tl.pca(adata, n_comps=config.N_PCS_COMPUTE, use_highly_variable=True)
+sc.tl.pca(_scaled, n_comps=config.N_PCS_COMPUTE)
+
+# Carry the PCA back onto the full object.
+adata.obsm["X_pca"] = _scaled.obsm["X_pca"]
+adata.uns["pca"] = _scaled.uns["pca"]
+
+# Expand the loadings back to full gene space so they stay interpretable;
+# genes outside the HVG set get zero loading, which is what PCA restricted
+# to HVGs implies.
+import numpy as _np
+_pcs_full = _np.zeros((adata.n_vars, _scaled.varm["PCs"].shape[1]),
+                      dtype=_scaled.varm["PCs"].dtype)
+_pcs_full[_hvg_mask, :] = _scaled.varm["PCs"]
+adata.varm["PCs"] = _pcs_full
+
+del _scaled, _pcs_full
 print(f"  PCA computed ({config.N_PCS_COMPUTE} components).")
 
 # Elbow plot — helps decide how many PCs to use for the neighbour graph

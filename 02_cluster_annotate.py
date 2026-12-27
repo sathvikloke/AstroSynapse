@@ -61,7 +61,12 @@ sc.tl.umap(adata)
 
 # ── 4. Leiden clustering ──────────────────────────────────────────
 print(f"Leiden clustering (resolution = {config.LEIDEN_RES_FULL}) ...")
-sc.tl.leiden(adata, resolution=config.LEIDEN_RES_FULL, key_added="leiden")
+# NOTE: scanpy >=1.10 changed the default Leiden flavour from "leidenalg"
+# to "igraph", which partitions differently. The published results used the
+# leidenalg flavour, so it is pinned explicitly here along with the seed --
+# otherwise cluster count and membership drift with the scanpy version.
+sc.tl.leiden(adata, resolution=config.LEIDEN_RES_FULL, key_added="leiden",
+             flavor="leidenalg", n_iterations=-1, random_state=0)
 n_clusters = adata.obs["leiden"].nunique()
 print(f"  Clusters found: {n_clusters}")
 
@@ -82,15 +87,24 @@ if orig_cell_type is not None:
 # ── 6. Marker gene dot plot ────────────────────────────────────────
 markers = config.CELL_TYPE_MARKERS[config.SPECIES]
 all_marker_genes = [g for genes in markers.values() for g in genes]
-present_markers, _ = utils.find_genes(adata.var_names, all_marker_genes,
-                                       label="cell-type markers")
+
+# Marker lists are gene SYMBOLS. When var_names are Ensembl IDs, matching
+# symbols against them finds nothing and this dot plot is silently skipped,
+# leaving the annotation step with no evidence to annotate from. Resolve
+# through the dataset's symbol column instead.
+present_markers, _ = utils.resolve_symbols(adata, all_marker_genes,
+                                           label="cell-type markers")
 
 if present_markers:
+    print(f"  Cell-type markers resolved: {len(present_markers)} of "
+          f"{len(all_marker_genes)}")
     markers_present = {}
+    symbol_of = {}
     for cell_type, gene_list in markers.items():
-        found, _ = utils.find_genes(adata.var_names, gene_list, verbose=False)
+        found, _ = utils.resolve_symbols(adata, gene_list, verbose=False)
         if found:
-            markers_present[cell_type] = found
+            markers_present[cell_type] = list(found.values())
+            symbol_of.update({v: k for k, v in found.items()})
 
     dp = sc.pl.dotplot(
         adata,
@@ -100,6 +114,16 @@ if present_markers:
         return_fig=True,
         title="Cell-type markers by Leiden cluster",
     )
+    try:
+        _ax = dp.get_axes()["mainplot_ax"]
+        _ax.set_xticklabels(
+            [symbol_of.get(t.get_text(), t.get_text())
+             for t in _ax.get_xticklabels()],
+            rotation=90, fontsize=8,
+        )
+    except Exception as _e:
+        print(f"  (could not relabel dot plot axis: {_e})")
+
     dotplot_path = os.path.join(config.FIGURES_DIR, "02b_dotplot_markers.png")
     dp_fig = dp.get_axes()["mainplot_ax"].get_figure()
     utils.save_fig(dp_fig, dotplot_path)
