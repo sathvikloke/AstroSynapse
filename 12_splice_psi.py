@@ -1,14 +1,16 @@
-#!/usr/bin/env python3
-"""Cell-type PSI for neuroligin site A and neurexin SS4, from public mouse RNA-seq.
+"""SUPERSEDED by 21_joint_estimator.py -- kept only for provenance.
 
-No read alignment: splice-junction counts come from Snaptron's precomputed
-srav1m index over ~417k public mouse RNA-seq runs. Cell type is assigned from
-sample-level SRA metadata by 11_classify_srav1m_samples.py.
+Two defects, both of which affected numbers in earlier drafts:
 
-For each target the inserted peptide is located in the reference protein, mapped
-to genomic coordinates, lifted to mm10, and its cassette-exon junction triplet
-(inclusion-upstream, inclusion-downstream, skipping) is recovered from Snaptron.
-PSI = inclusion / (inclusion + skipping), pooled over reads within a cell type.
+  1. Inclusion counts were summed rather than averaged.  A cassette exon is
+     spanned by TWO inclusion junctions and skipped by ONE skipping junction,
+     so inclusion must be halved before the ratio is taken.  Summing inflated
+     every Psi this script reported by nearly a factor of two.  Fixed below.
+  2. More fundamentally, NLGN1 A1 and A2 are adjacent and coupled, so neither
+     can be quantified as an independent cassette-exon triplet at all.  That is
+     not fixable here; use 21_joint_estimator.py.
+
+Do not use this script for any reported number.
 """
 import json, urllib.request, csv, sys, os, time, argparse, subprocess
 import numpy as np
@@ -184,7 +186,10 @@ def main():
             m = meta.get(rid)
             if not m or not m["pure"]:
                 continue
-            agg[m["cell"]]["inc"] += d["inc"]; agg[m["cell"]]["skip"] += d["skip"]
+            # two inclusion junctions flank one exon, one skipping junction
+            # bridges it, so inclusion is averaged rather than summed
+            agg[m["cell"]]["inc"] += d["inc"] / 2.0
+            agg[m["cell"]]["skip"] += d["skip"]
             t = d["inc"] + d["skip"]
             if t >= a.min_reads:
                 sample_psi[m["cell"]].append(d["inc"] / t)

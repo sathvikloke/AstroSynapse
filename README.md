@@ -1,4 +1,46 @@
 # AstroSynapse
+
+**Current work: the ACM-BCB 2027 submission** — `submission/AstroSynapse_ACM-BCB-2027/`
+([manuscript source](splicing_paper.tex), [PDF](splicing_paper.pdf)).
+
+*Coupled Exons, Contaminated Cohorts and Insufficient Depth: What Survives
+Correction in Archive-Scale Cell-Type Splicing Analysis.*
+
+Three routine choices in junction-level reanalysis of the public archives — how
+cell-type cohorts are drawn from sample metadata, how Ψ is computed when
+cassette exons are adjacent, and what sequencing depth counts as sufficient —
+each move the answer by more than the biological effect, and two of the three
+move it in opposite directions. NLGN1 splice site A is the worked case.
+
+| Script | What it does |
+|--------|--------------|
+| `19_curate_cohorts.py` | Rebuilds the cell-type cohorts with tumour / cell-line / pluripotent exclusion, fixes two regex collisions, collapses runs to samples |
+| `20_flow_conservation.py` | Calibrates junction flow conservation on 185 annotated cassette exons |
+| `21_joint_estimator.py` | Six-junction coupled estimator, and the cohort × estimator grid |
+| `22_simulate.py` | Validates both estimators against known synthetic mixtures |
+| `23_depth_floor.py` | Applies the simulation's depth requirement to the real cohorts |
+| `24_coverage_confound.py` | Depth-matched resampling test |
+| `25_make_figures.py`, `26_make_tables.py` | Regenerate every figure and table |
+| `17_check_paper.py` | 61 assertions tying the manuscript to `results/` |
+
+Run `python3 -I 17_check_paper.py` after any re-analysis; it must print
+`0 failed`.
+
+**Precedence.** The mouse A1 result is *not* new: Oku et al. 2020
+(doi:10.7554/eLife.58668) reported it from GSE115746, and their Methods describe
+the same six-junction least-squares estimator. The paper says so explicitly.
+
+### Superseded
+
+`astrosynapse_paper.tex` and scripts `01`–`14` are the earlier single-cell work,
+kept for provenance. `12_splice_psi.py` is deprecated (it quantified coupled
+exons as independent triplets) and `astrosynapse_paper.tex` contains a claim
+later analysis falsified; both carry a notice at the top of the file. Do not
+reuse either without re-deriving it.
+
+---
+
+## The earlier single-cell pipeline
 ### Mapping Neuroligin Isoform Expression in Astrocytic Synaptic Modulation
 
 A computational single-cell RNA-seq pipeline for profiling Neuroligin (Nlgn1/2/3) isoform expression across astrocyte subtypes and building co-expression networks to study astrocytic contributions to tripartite synapse signaling.

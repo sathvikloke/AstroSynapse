@@ -1,0 +1,160 @@
+{
+ "mouse": [
+  {
+   "floor": 10,
+   "n_astro": 99,
+   "n_neuron": 549,
+   "median_astro_A1": 0.0,
+   "median_neuron_A1": 0.06846473029045644,
+   "p_A1": 4.729739876215776e-21,
+   "median_astro_A2": 0.0,
+   "median_neuron_A2": 0.1581632653061224,
+   "p_A2": 6.329889023921788e-30
+  },
+  {
+   "floor": 50,
+   "n_astro": 5,
+   "n_neuron": 239,
+   "median_astro_A1": 0.048295454545454544,
+   "median_neuron_A1": 0.08333333333333333,
+   "p_A1": 0.05202302894928766,
+   "median_astro_A2": 0.048295454545454544,
+   "median_neuron_A2": 0.1855670103092783,
+   "p_A2": 0.0011709031332610897
+  },
+  {
+   "floor": 100,
+   "n_astro": 0,
+   "n_neuron": 134,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": 0.09269201407328728,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": 0.18304938271604937,
+   "p_A2": NaN
+  },
+  {
+   "floor": 200,
+   "n_astro": 0,
+   "n_neuron": 32,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": 0.07198148713253992,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": 0.1364171197020034,
+   "p_A2": NaN
+  },
+  {
+   "floor": 500,
+   "n_astro": 0,
+   "n_neuron": 0,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": NaN,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": NaN,
+   "p_A2": NaN
+  },
+  {
+   "floor": 1000,
+   "n_astro": 0,
+   "n_neuron": 0,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": NaN,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": NaN,
+   "p_A2": NaN
+  },
+  {
+   "floor": 2000,
+   "n_astro": 0,
+   "n_neuron": 0,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": NaN,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": NaN,
+   "p_A2": NaN
+  }
+ ],
+ "human": [
+  {
+   "floor": 10,
+   "n_astro": 28,
+   "n_neuron": 103,
+   "median_astro_A1": 0.0033783783783783877,
+   "median_neuron_A1": 0.0681818181818182,
+   "p_A1": 1.15416000370252e-06,
+   "median_astro_A2": 0.012410744644678685,
+   "median_neuron_A2": 0.10833333333333332,
+   "p_A2": 9.247317049731381e-06
+  },
+  {
+   "floor": 50,
+   "n_astro": 12,
+   "n_neuron": 4,
+   "median_astro_A1": 0.007748760198368261,
+   "median_neuron_A1": 0.05592105263157896,
+   "p_A1": 0.09656589443461913,
+   "median_astro_A2": 0.009319167104571733,
+   "median_neuron_A2": 0.13322368421052627,
+   "p_A2": 0.09656589443461913
+  },
+  {
+   "floor": 100,
+   "n_astro": 0,
+   "n_neuron": 1,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": 0.10570469798657722,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": 0.5016778523489932,
+   "p_A2": NaN
+  },
+  {
+   "floor": 200,
+   "n_astro": 0,
+   "n_neuron": 0,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": NaN,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": NaN,
+   "p_A2": NaN
+  },
+  {
+   "floor": 500,
+   "n_astro": 0,
+   "n_neuron": 0,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": NaN,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": NaN,
+   "p_A2": NaN
+  },
+  {
+   "floor": 1000,
+   "n_astro": 0,
+   "n_neuron": 0,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": NaN,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": NaN,
+   "p_A2": NaN
+  },
+  {
+   "floor": 2000,
+   "n_astro": 0,
+   "n_neuron": 0,
+   "median_astro_A1": NaN,
+   "median_neuron_A1": NaN,
+   "p_A1": NaN,
+   "median_astro_A2": NaN,
+   "median_neuron_A2": NaN,
+   "p_A2": NaN
+  }
+ ]
+}

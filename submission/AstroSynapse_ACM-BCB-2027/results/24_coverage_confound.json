@@ -1,0 +1,48 @@
+{
+ "mouse": {
+  "n_astro": 99,
+  "n_neuron": 549,
+  "median_depth_astro": 16.0,
+  "median_depth_neuron": 40.0,
+  "depth_p": 3.6812220373495933e-13,
+  "zero_inclusion": {
+   "A1_astro": 0.696969696969697,
+   "A1_neuron": 0.24772313296903462,
+   "A2_astro": 0.6666666666666666,
+   "A2_neuron": 0.18397085610200364
+  },
+  "depth_matched": {
+   "neuron_median_A1": 0.0670731707317073,
+   "neuron_median_A2": 0.1510863350485992,
+   "astro_median_A1": 0.0,
+   "astro_median_A2": 0.0,
+   "p_A1_median": 6.066987845734631e-19,
+   "p_A2_median": 1.2992656398969792e-27,
+   "frac_p_A1_ns": 0.0,
+   "frac_p_A2_ns": 0.0
+  }
+ },
+ "human": {
+  "n_astro": 28,
+  "n_neuron": 103,
+  "median_depth_astro": 36.5,
+  "median_depth_neuron": 18.0,
+  "depth_p": 3.3947258859330797e-06,
+  "zero_inclusion": {
+   "A1_astro": 0.7142857142857143,
+   "A1_neuron": 0.33980582524271846,
+   "A2_astro": 0.42857142857142855,
+   "A2_neuron": 0.3300970873786408
+  },
+  "depth_matched": {
+   "neuron_median_A1": 0.0681818181818182,
+   "neuron_median_A2": 0.10526235753617622,
+   "astro_median_A1": 0.0033783783783783877,
+   "astro_median_A2": 0.012410744644678685,
+   "p_A1_median": 1.4270171254555219e-06,
+   "p_A2_median": 1.0020765747690906e-05,
+   "frac_p_A1_ns": 0.0,
+   "frac_p_A2_ns": 0.0
+  }
+ }
+}

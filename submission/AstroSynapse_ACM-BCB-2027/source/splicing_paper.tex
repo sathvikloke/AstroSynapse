@@ -1,4 +1,4 @@
-%% AstroSynapse / splice-site survey — ACM-BCB 2027 Research Track
+%% AstroSynapse / coupled-exon quantification -- ACM-BCB 2027 Research Track
 %% Template: acmart sigconf.  Double-blind: keep 'anonymous' + \blindtrue
 %% for submission; remove both for camera-ready.
 
@@ -20,9 +20,9 @@ Biology, and Health Informatics}{August 10--13, 2027}{Boston, MA, USA}
 
 \begin{document}
 
-\title[Neuronal-biased inclusion of neuroligin-1 splice site A]{Neurons, Not
-Astrocytes, Include the Neuroligin-1 Splice Site A Inserts: A Junction-Level
-Survey of 733,000 Public RNA-seq Samples}
+\title[What survives correction in archive-scale splicing analysis]{Coupled
+Exons, Contaminated Cohorts and Insufficient Depth: What Survives Correction in
+Archive-Scale Cell-Type Splicing Analysis}
 
 \author{Sathvik Loke}
 \affiliation{%
@@ -30,7 +30,7 @@ Survey of 733,000 Public RNA-seq Samples}
   \city{}
   \country{USA}
 }
-\email{lokesrinivas@gmail.com}
+\email{}
 
 %% TODO(before submission): third author's full name, affiliation and email.
 %% ACM-BCB requires a FINAL author list at full-paper submission.
@@ -51,464 +51,718 @@ Survey of 733,000 Public RNA-seq Samples}
 \email{}
 
 \begin{abstract}
-Neuroligin-1 (NLGN1) carries two alternatively spliced inserts at splice site A.
-The first, A1, is positively charged and is the determinant of heparan-sulphate
-binding, neurexin recruitment and presynaptic differentiation; its inclusion has
-been profiled across neuronal subtypes but never across non-neuronal cell types.
-This matters because whether astrocytes use neuroligins productively is actively
-disputed: astrocytic \emph{Nlgn1--3} were reported to control astrocyte
-morphogenesis and synaptogenesis, yet a recent conditional-deletion study found
-no phenotype in vivo or in human neuron co-culture. We ask a question that
-sidesteps expression level entirely: when a non-neuronal cell transcribes
-\emph{Nlgn1}, which isoform does it make?
+Precomputed junction indices over the public sequence archives make it possible
+to ask cell-type-specific splicing questions across hundreds of thousands of
+samples without aligning a read. We show that three routine choices in that
+workflow --- how cell-type cohorts are drawn from sample metadata, how percent
+spliced in ($\Psi$) is computed when cassette exons are adjacent, and what
+sequencing depth is treated as sufficient --- each change the answer by more
+than the biological effect being measured, and that two of the three push in
+opposite directions.
 
-We answer it by counting splice junctions rather than reads per gene. Using
-Snaptron, a precomputed junction index over public RNA-seq, we classified
-733,352 mouse and human samples by purified CNS cell type from sample-level
-metadata and recovered cassette-exon junction triplets for seven neuroligin and
-neurexin alternative splice sites. Astrocytes include both NLGN1 A-site inserts
-at roughly a quarter of the neuronal rate, in both species: A1
-$\Psi=0.022$ versus $0.094$ in mouse and $0.018$ versus $0.084$ in human, A2
-$0.023$ versus $0.181$ and $0.049$ versus $0.153$. The effect survives a
-per-sample test that treats the sample rather than the read as the unit of
-replication, holds within individual studies where both cell types were
-purified by one protocol, and is accompanied by a clean internal negative
-control: \emph{Nlgn2} site A shows no cell-type difference whatsoever
-($\Psi=0.907$ versus $0.904$, $p=0.09$). \emph{Nrxn1} SS4 moves in the opposite
-direction, excluding an artifact of the pipeline.
+We quantify all three on a worked case: splice site A of neuroligin-1, which
+holds two adjacent cassette exons, A1 and A2, whose protein products determine
+heparan-sulphate binding and presynaptic differentiation. First, cohorts built
+by regular expression over sample metadata are badly contaminated in human and
+clean in mouse: 79\% of metadata-matched human neuron runs are induced
+pluripotent, organoid, cell-line or tumour material, against 1\% in mouse, and an
+entire apparent human oligodendrocyte cohort of 739 runs dissolves once a
+pattern intended to match myelin basic protein stops matching megabase-pairs.
+Second, because A1 and A2 are coupled, treating them as independent cassette
+exons omits A2-only molecules from the A1 denominator; on synthetic mixtures
+with known ground truth this inflates $\Psi_{A1}$ by up to a factor of two, and
+the size and sign of the error depend on the abundance of the \emph{other}
+insert. A six-junction non-negative least-squares estimator over the four
+transcript configurations is unbiased across the same mixtures. Third, that
+estimator needs roughly 500 informative reads per sample to place $\Psi$ within
+0.01; no sample in either archive reaches it, which invalidates per-sample
+$\Psi$ while leaving cohort-level contrasts intact.
 
-The result is descriptive, and we are explicit about what it is not: it rests on
-one measurement modality, cell-type labels come from metadata rather than from
-the data, and we show no functional consequence. We also report, as a negative
-result with a structural explanation, why long-read confirmation is currently
-unavailable: NLGN1 spans 898\,kb and existing cell-type-resolved long-read
-atlases capture it almost exclusively as 3$'$ fragments, hundreds of kilobases
-from the A site.
+After all three corrections the biological contrast survives and is
+strengthened: astrocytes include both A-site inserts several-fold less often
+than neurons in mouse ($\Psi_{A1}$ 0.029 versus 0.091) and in human (0.007
+versus 0.106). The decisive control is that the depth confound runs in opposite
+directions in the two species --- mouse neuronal samples are 2.5$\times$ deeper
+than astrocytic ones, human neuronal samples half as deep --- and the contrast
+holds in both after depth matching, in 200 of 200 resampling draws. We also
+correct the record: the mouse A1 result is not new, having been reported by Oku
+et al.\ in 2020 from single-cell data, and we reproduce rather than claim it.
 \end{abstract}
 
 \begin{CCSXML}
 <ccs2012>
-<concept><concept_id>10010147.10010257</concept_id>
-<concept_desc>Computing methodologies~Machine learning</concept_desc>
-<concept_significance>300</concept_significance></concept>
 <concept><concept_id>10003752.10003809.10010052</concept_id>
 <concept_desc>Theory of computation~Bioinformatics</concept_desc>
 <concept_significance>500</concept_significance></concept>
+<concept><concept_id>10010405.10010444.10010449</concept_id>
+<concept_desc>Applied computing~Bioinformatics</concept_desc>
+<concept_significance>500</concept_significance></concept>
+<concept><concept_id>10002950.10003648.10003688</concept_id>
+<concept_desc>Mathematics of computing~Probabilistic inference problems</concept_desc>
+<concept_significance>300</concept_significance></concept>
 </ccs2012>
 \end{CCSXML}
 \ccsdesc[500]{Applied computing~Computational biology}
-\keywords{alternative splicing, neuroligin, astrocytes, RNA-seq reanalysis,
-splice junctions, percent spliced in}
+\ccsdesc[500]{Theory of computation~Bioinformatics}
+\keywords{alternative splicing, percent spliced in, coupled exons, RNA-seq
+reanalysis, metadata quality, sequencing depth, neuroligin}
 
 \maketitle
 
 \section{Introduction}
 
-Whether astrocytes use neuroligins to build synapses is an open and contested
-question. Stogsdill et al.\ reported that astrocytic \emph{Nlgn1}, \emph{Nlgn2}
-and \emph{Nlgn3} control astrocyte morphogenesis and excitatory synaptogenesis,
-a result that has been cited many hundreds of times and is now standard in
-reviews of astrocyte--synapse signalling~\cite{stogsdill2017}. A recent study
-using conditional deletion of all three genes from astrocytes found no
-phenotype, either in vivo or in co-culture with human
-neurons~\cite{golf2026}, and concluded that astrocytic neuroligins "likely
-perform other important roles that remain to be discovered."
+Snaptron~\cite{wilks2018} and the recount/Monorail ecosystem~\cite{wilks2021}
+index splice junctions across the public sequence archives, so that a question
+about alternative splicing in a particular cell type can be asked over hundreds
+of thousands of samples at the cost of a few HTTP requests. The appeal is
+obvious, and the pattern is now common: match sample metadata to a cell type by
+regular expression, pull the junctions flanking a cassette exon, compute percent
+spliced in, and compare.
 
-Both studies measure, in effect, how much neuroligin an astrocyte has. Neither
-asks which neuroligin it has. That distinction is not cosmetic for this
-particular gene family. NLGN1 carries alternatively spliced inserts at two
-positions, historically called splice sites A and B, and site A in fact holds
-two adjacent cassette exons, A1 and A2. Oku et al.\ showed that the positively
+Each of those three steps hides a decision. The metadata match decides who is in
+the cohort. The $\Psi$ formula assumes the cassette exon is independent of its
+neighbours. The read-count filter decides how much evidence a sample needs
+before it is allowed to contribute an estimate. None of them is usually reported
+as a result, and all three are usually inherited from whatever the previous
+paper did.
+
+This paper measures what those decisions are worth. We work on one locus
+throughout, so that the three effects can be compared on a common scale, and we
+chose a locus where the answer matters biologically and where an independent
+published measurement exists to check against.
+
+\subsection{The locus}
+Neuroligin-1 (NLGN1) carries alternatively spliced inserts at two positions,
+historically called splice sites A and B. Site A in fact holds two adjacent
+cassette exons, A1 and A2, each 60\,bp, separated by a large intron
+(212\,kb in mouse, 195\,kb in human). Oku et al.\ showed that the positively
 charged A1 insert is the determinant of heparan-sulphate binding, governs
 neurexin recruitment, and is required for presynaptic differentiation and normal
-synaptic transmission~\cite{oku2020}. They profiled A1 inclusion across neuronal
-populations and found it enriched in GABAergic neurons. They did not profile
-non-neuronal cells, and to our knowledge nobody has.
+synaptic transmission~\cite{oku2020}.
 
-So the question we ask is narrow and, we think, well posed: when an astrocyte
-transcribes \emph{Nlgn1}, does it include the insert that makes NLGN1
-synaptogenic? A cell could express a neuroligin gene at a perfectly ordinary
-level and still produce a protein variant with materially different binding
-properties. Expression-level studies, including both of those above, cannot see
-this.
+Whether astrocytes use neuroligins to build synapses is contested. Stogsdill et
+al.\ reported that astrocytic \emph{Nlgn1--3} control astrocyte morphogenesis
+and excitatory synaptogenesis~\cite{stogsdill2017}; a recent conditional-deletion
+study found no phenotype in vivo or in co-culture with human
+neurons~\cite{golf2026}. Both measure how much neuroligin an astrocyte has, not
+which one. That makes site A a natural target for a junction-level archive
+query, and it is the query we audit.
 
-Answering it requires splice-junction resolution across many purified samples of
-each cell type. Single-cell data cannot supply it: 3$'$-biased short-read
-protocols do not cover internal cassette exons, and even where they do, per-cell
-junction counts are far too sparse. We therefore work from bulk RNA-seq of
-purified cell populations, at the scale of the entire public archive, using
-Snaptron~\cite{wilks2018} --- a precomputed index of splice junctions over
-hundreds of thousands of public samples, which makes this tractable without
-aligning a single read.
+\subsection{What this paper is not claiming}
+\label{sec:oku-precedence}
+We want to be exact about precedence, because an earlier draft of this work was
+not. Oku et al.\ profiled A1 inclusion across cell types in mouse primary visual
+cortex using single-cell data (GSE115746,~\cite{tasic2018}) and reported, in
+their words, that A1 ``was essentially absent from NLGN1 in astrocytes and
+oligodendrocyte precursor cells''~\cite{oku2020}. The mouse astrocytic A1 result
+is therefore published, and we reproduce it rather than claim it. Their Methods
+also describe fitting the abundances of the four A-site configurations by least
+squares from six exon junctions --- the estimator we adopt and validate here.
+What is new in this paper is the measurement of how much each
+pipeline decision changes such a result, the simulation-based characterisation
+of the estimators, the depth analysis, the human cohort, and the A2 insert,
+which is not reported by cell type in their text.
 
-Our contributions are:
-
+\subsection{Contributions}
 \begin{itemize}
-\item A junction-level measurement of inclusion at seven neuroligin and neurexin
-alternative splice sites across six purified CNS cell types, in mouse and in
-human, from 733,352 catalogued samples.
-\item The finding that both NLGN1 A-site inserts are included by astrocytes at
-roughly a quarter of the neuronal rate, replicated across species, supported
-within individual studies, and accompanied by a null result at \emph{Nlgn2} site
-A that serves as an internal negative control.
-\item The observation that A-site inclusion is low in \emph{every} non-neuronal
-type we could measure, which reframes the phenomenon as a neuronal feature
-rather than an astrocyte-specific deficit.
-\item A documented negative result: why cell-type-resolved long-read atlases
-cannot currently confirm this, for a structural reason specific to long genes.
-\item A reproducible pipeline that turns sample-level metadata plus a junction
-index into cell-type-resolved $\Psi$ estimates, requiring no read alignment.
+\item An audit of metadata-derived cell-type cohorts over 733,350 archived runs,
+showing a large species asymmetry: human cohorts are 13--100\% tumour, cell-line
+or pluripotent material, mouse cohorts 0--1\% outside one cell type. We trace a
+739-run apparent human oligodendrocyte cohort to a single regular-expression
+collision and withdraw it.
+\item A coupled four-configuration estimator for adjacent cassette exons, and a
+quantification of the bias of the independent-triplet estimator on synthetic
+mixtures with known ground truth. The bias reaches a factor of two and its sign
+is set by the abundance of the neighbouring insert, so it is confounded with the
+very quantity under study.
+\item A depth analysis establishing that approximately 500 informative reads per
+sample are required for 0.01 accuracy, that no sample in either archive attains
+this, and that cohort-level contrasts nonetheless remain valid --- with a
+depth-matched resampling test that demonstrates it.
+\item A junction flow-conservation statistic, calibrated on 185 annotated
+cassette exons, which detects that the A1 event is quantitatively anomalous
+while A2 is not, and which rules out intron length as the explanation.
+\item The corrected biological result, replicated in two species whose depth
+confounds have opposite sign, together with an explicit statement of what in it
+is prior art.
 \end{itemize}
 
 \section{Related Work}
 
-\subsection{Astrocytic neuroligins}
-Beyond the two studies above, hevin (SPARCL1) has been shown to bridge
-presynaptic neurexin-1$\alpha$ with postsynaptic neuroligin-1B, making the
-neuroligin splice code directly relevant to astrocyte-secreted synaptogenic
-factors~\cite{singh2016}. Takano et al.\ identified NRCAM, not neuroligins, as
-the astrocytic adhesion molecule at inhibitory synapses via proximity
-labelling~\cite{takano2020}.
+\subsection{Archive-scale junction reanalysis}
+Snaptron~\cite{wilks2018} exposes a precomputed junction index over the
+recount3/Monorail compilations~\cite{wilks2021}, including \texttt{srav1m}
+(mouse) and \texttt{srav3h} (human). Work in this mode generally takes sample
+labels from metadata; the quality of those labels is, to our knowledge, not
+systematically reported. The MetaSRA project~\cite{bernstein2017} normalises SRA
+sample metadata to ontology terms and is the closest existing remedy, but it
+does not address the contamination categories that dominate here, and
+cell-type-specific splicing studies in practice still use ad hoc patterns.
 
-\subsection{Isoform resolution in brain cell types}
-Long-read single-cell work has produced cell-type-resolved isoform atlases for
-mouse and human brain~\cite{joglekar2021,joglekar2024}, and FANS-sorted
-long-read atlases now exist for human cortical lineages including
-astrocytes~\cite{yang2026}. We examine both in
-Section~\ref{sec:longread} and explain why neither resolves the NLGN1 A site.
+\subsection{Percent spliced in and its estimators}
+$\Psi$ from junction counts is standard~\cite{katz2010,shen2014}. The usual
+formula assumes a cassette exon is flanked by two inclusion junctions and
+bridged by one skipping junction. Where cassette exons are adjacent this is not
+the generating model, and estimators that enumerate transcript configurations
+exist in the full-isoform setting~\cite{katz2010}. Oku et al.~\cite{oku2020}
+applied exactly such a model to this locus; what has not been done is to measure
+how much the simpler estimator costs, which is what
+Section~\ref{sec:sim} reports.
 
-\subsection{Junction-level reanalysis at archive scale}
-Snaptron~\cite{wilks2018} and the recount/Monorail
-ecosystem~\cite{wilks2021} make junction-level queries across the public archive
-practical. The closest prior work is Zhang et al.~\cite{zhang2014}, who acutely purified
-eight cortical cell classes and built an explicit splicing database over them,
-reporting thousands of cell-type-enriched splicing isoforms --- the same
-question we ask, over the same cell types, by a different route. They did not
-report neuroligins: we confirmed by full-text search that the paper contains no
-mention of neuroligin or \emph{Nlgn} (their splicing example of record is
-\emph{Pkm}), and their samples are not present in the mouse compilation we
-analyse, so the measurements here are independent of theirs.
+\subsection{Cell-type-resolved splicing in brain}
+Zhang et al.~\cite{zhang2014} acutely purified eight cortical cell classes and
+built an explicit splicing database over them. They did not report neuroligins:
+we confirmed by full-text search that the paper contains no mention of
+neuroligin or \emph{Nlgn}, and their samples are not present in the mouse
+compilation we analyse. Long-read single-cell atlases for mouse and human
+brain~\cite{joglekar2021,joglekar2024} and FANS-sorted long-read atlases of
+human cortical lineages~\cite{yang2026} resolve isoforms directly, but their
+NLGN1 models are 3$'$-terminal fragments that carry no information about the A
+site; we discuss this in Section~\ref{sec:limits}.
 
 \section{Methods}
 
-\subsection{Sample classification}
+\subsection{Compilations and cohort construction}
+\label{sec:cohorts}
 We obtained sample metadata for the Snaptron \texttt{srav1m} (mouse, 416,903
-samples) and \texttt{srav3h} (human, 316,449 samples) compilations. Each sample
-was assigned a CNS cell type by regular-expression match against
-\emph{sample-level} free-text fields only:
+runs) and \texttt{srav3h} (human, 316,447 runs) compilations. Each run was
+assigned a CNS cell type by regular-expression match against \emph{sample-level}
+free-text fields only (\texttt{sample\_title}, \texttt{sample\_attributes},
+\texttt{sample\_description}, \texttt{sample\_name},
+\texttt{experiment\_title}, \texttt{library\_name},
+\texttt{design\_description}); study-level fields were excluded, so a study
+\emph{about} astrocytes cannot label a whole-brain sample within it as
+astrocytic. A run matching more than one cell type, or matching a bulk-tissue
+pattern, was discarded, and only runs carrying evidence of physical purification
+were retained.
 
-{\small\begin{quote}\ttfamily\raggedright
-sample\_title, sample\_attributes,\\
-sample\_description, sample\_name,\\
-experiment\_title, library\_name,\\
-design\_description
-\end{quote}}
+That procedure is the one in common use, and it is the ``original'' cohort in
+what follows. The ``curated'' cohort adds three corrections, each of which we
+found by auditing the original:
 
-\noindent Study-level fields were deliberately excluded, so
-that a study \emph{about} astrocytes cannot cause a whole-brain sample within it
-to be labelled astrocytic.
+\begin{enumerate}
+\item \textbf{Substring collisions.} The pattern \texttt{astrocyt} also matches
+\emph{astrocytoma}; 307 of 1,340 human astrocyte matches entered that way. We
+guard it with a negative lookahead. The pattern \texttt{\textbackslash bMBP\textbackslash b},
+intended as myelin basic protein, also matches MBP used as megabase-pairs in
+read-length and assembly descriptions; 749 of 1,383 human oligodendrocyte
+matches came in \emph{only} via that token, and every one of them also carried
+bp/kbp/Mbp units. We removed bare MBP from the oligodendrocyte pattern.
+\item \textbf{Disease and model-system exclusion.} Nothing in the original
+procedure excluded tumour tissue, cancer cell lines, iPSC or ESC derivatives, or
+organoids. We exclude all three categories explicitly and report the cost of
+each filter separately.
+\item \textbf{Run-to-sample collapse.} A single biological sample contributing
+many sequencing runs was previously counted many times. We collapse runs to
+distinct \texttt{sample\_acc} values before any test.
+\end{enumerate}
 
-Patterns covered astrocyte, neuron, microglia, oligodendrocyte, OPC and
-endothelial identities together with their canonical purification markers. A
-sample matching more than one cell type, or matching a bulk-tissue pattern
-(\texttt{whole brain}, \texttt{homogenate}, \texttt{total brain},
-\texttt{bulk tissue}), was discarded. A separate pattern flagged evidence of
-physical purification (immunopanning, FACS, sorting, MACS, ACSA-2, RiboTag,
-TRAP, culture); only flagged samples enter the analysis. This yielded 43,464
-single-cell-type mouse samples and 14,024 human.
-
-\subsection{Locating the inserts}
-Insert peptides were located in the reference protein, mapped to genomic
-coordinates through the Ensembl REST translation-mapping endpoint, and lifted
-from GRCm39 to mm10 where required. Because an insert's first or last codon can
-straddle a splice boundary, the CDS-derived block can fall short of the true
-exon at either edge; we therefore searched a small padding window at both ends
-for a boundary pair that yields a clean junction triplet.
-
-The A1 insert required separate treatment. It is \emph{not present in any
-annotated mouse \emph{Nlgn1} transcript} in Ensembl, and was recovered by
-six-frame translation of the intervening intron; its peptide,
-\texttt{VKRISKECARKPGKKICRKG}, is identical in mouse and human. We report its
-mouse coordinates as mm10 chr3:26,132,744--26,132,803.
-
-\subsection{Junction triplets and \texorpdfstring{$\Psi$}{PSI}}
-For each cassette exon spanning $[s,e]$ we retrieved all junctions in a
-$\pm 9$\,kb window and identified three: an upstream inclusion junction ending
-at $s-1$, a downstream inclusion junction starting at $e+1$, and a skipping
-junction starting before $s$ and ending after $e$. We require the two inclusion
-junctions to share the skipping junction's flanking boundaries exactly; events
-failing this test are rejected rather than approximated.
-
-Percent spliced in is computed per sample as
+\subsection{The coupled four-configuration estimator}
+\label{sec:estimator}
+A molecule spanning site A is in one of four configurations: neither insert,
+A1 only, A2 only, or both. Write their abundances $x_0, x_1, x_2, x_{12}$. Six
+junctions distinguish them, and each is generated by a known subset
+(Figure~\ref{fig:model}):
+\[
+\begin{array}{llll}
+J_{cA1} & x_1 + x_{12} \quad & J_{cA2} & x_2 \\
+J_{A1c} & x_1 & J_{A2c} & x_2 + x_{12} \\
+J_{A1A2} & x_{12} & J_{cc} & x_0 \\
+\end{array}
+\]
+Collecting the counts into $y \in \mathbb{R}^6$ and the incidence structure
+above into $A \in \{0,1\}^{6\times4}$, we solve
 \begin{equation}
-\Psi = \frac{\tfrac{1}{2}\left(c_{\mathrm{up}} + c_{\mathrm{down}}\right)}
-            {\tfrac{1}{2}\left(c_{\mathrm{up}} + c_{\mathrm{down}}\right)
-             + c_{\mathrm{skip}}} .
+\hat{x} = \arg\min_{x \ge 0} \lVert Ax - y \rVert_2^2
+\label{eq:nnls}
 \end{equation}
-The factor of one half is essential and easy to omit: an included exon is
-spanned by \emph{two} inclusion junctions while a skipped exon is spanned by only
-\emph{one}, so inclusion counts must be averaged, not summed, before comparison.
-Summing them inflates $\Psi$ by nearly a factor of two.
+by non-negative least squares, and report
+\begin{equation}
+\Psi_{A1} = \frac{\hat{x}_1 + \hat{x}_{12}}{\textstyle\sum_k \hat{x}_k},
+\qquad
+\Psi_{A2} = \frac{\hat{x}_2 + \hat{x}_{12}}{\textstyle\sum_k \hat{x}_k}.
+\label{eq:psi}
+\end{equation}
+We also record the relative residual
+$\lVert A\hat{x} - y \rVert_2 / \lVert y \rVert_2$ as a per-sample goodness-of-fit
+diagnostic.
 
-\subsection{Statistics}
-We report two tests. Fisher's exact test on pooled read counts is given for
-comparability with the splicing literature, but it treats every read as an
-independent observation and is therefore pseudo-replicated: one deeply
-sequenced sample can dominate. Our primary test is a two-sided Mann--Whitney $U$
-on \emph{per-sample} $\Psi$, restricted to samples with at least 10 informative
-reads, which treats the sample as the unit of replication. We additionally
-report per-study medians and, where available, within-study comparisons in which
-astrocyte and neuron samples were purified by a single protocol in a single
-laboratory.
+The estimator this replaces treats A1 and A2 as independent cassette exons:
+\begin{equation}
+\Psi^{\mathrm{trip}}_{A1} =
+\frac{\tfrac{1}{2}\left(J_{cA1} + J_{A1c}\right)}
+     {\tfrac{1}{2}\left(J_{cA1} + J_{A1c}\right) + J_{cc}} ,
+\label{eq:triplet}
+\end{equation}
+and symmetrically for A2. The factor of one half is necessary --- an included
+exon is spanned by two inclusion junctions and a skipped one by a single
+skipping junction --- but it is not sufficient. The denominator of
+Equation~\ref{eq:triplet} counts only $J_{cc}$ as A1-negative evidence, while
+A2-only molecules are equally A1-negative and are routed through $J_{cA2}$ and
+$J_{A2c}$ instead. They are therefore missing from the denominator.
+Section~\ref{sec:sim} measures the consequence.
 
-\subsection{Implementation}
-Python 3 with NumPy and SciPy; no read alignment at any stage. Code and the
-derived result tables accompany the paper\ifblind\ (repository URL withheld for
-double-blind review)\fi. Every number in the tables below is emitted
-programmatically from the result JSON rather than transcribed.
+\subsection{Junction coordinates}
+\label{sec:coords}
+Insert peptides were located in the reference protein and mapped to genomic
+coordinates through the Ensembl REST translation-mapping endpoint. \emph{Nlgn1}
+is on the minus strand in mouse (chr3:25,480,379--26,386,609, GRCm39) and NLGN1
+on the plus strand in human, so A1 precedes A2 in transcript order in both
+species despite the opposite coordinate ordering. All twelve junctions (six per
+species) were recovered from the compilations directly and carry canonical
+splice motifs. Eleven are annotated; mouse $J_{A1A2}$ is not, consistent with A1
+being absent from every annotated mouse \emph{Nlgn1} transcript.
+
+\subsection{Simulation}
+\label{sec:simdesign}
+We draw junction counts from a Poisson model with mean $Ax$ rescaled to a target
+depth, optionally multiplied by per-junction detection efficiencies, and run both
+estimators on the result; 400 replicates per condition. Because $x$ is set by
+construction, Equation~\ref{eq:psi} gives exact ground truth. We vary the
+abundance of the double-insert configuration, the abundance of A2-only
+molecules, total depth, and the detection efficiency of $J_{cA1}$ relative to
+the rest.
+
+\subsection{Flow conservation as a quality statistic}
+\label{sec:flowmethod}
+Every molecule that splices \emph{into} an internal cassette exon must also
+splice \emph{out} of it, so the two flanking inclusion junctions carry the same
+number of molecules by construction. Any systematic difference between their
+read counts is therefore a property of detection, not of biology, and each
+cassette exon is a self-contained paired control with the molecule count divided
+out. We enumerate cassette exons directly from the junction graph of 104
+brain-expressed genes --- a junction pair bracketing a 20--500\,bp gap, together
+with the skipping junction sharing both outer boundaries --- requiring all three
+junctions to be annotated, to carry at least 50 reads in at least 20 samples,
+and each flanking junction to carry at least 80\% of the reads at its boundary.
+This yields 185 control exons. We regress
+$\log_2(\text{reads}_L/\text{reads}_R)$ on $\log_2(L_L/L_R)$, where $L$ denotes
+intron length.
+
+\subsection{Depth matching}
+\label{sec:depthmatch}
+To separate a difference in splicing from a difference in coverage, we draw a
+target depth for each neuronal sample from the empirical astrocytic depth
+distribution, binomially thin every junction of that sample to the target,
+recompute $\Psi$, and repeat the comparison; 200 draws. We report the median
+$p$-value and the fraction of draws in which the comparison fails to reach
+$p<0.05$.
+
+\subsection{Statistics and implementation}
+Astrocyte-versus-neuron comparisons use a two-sided Mann--Whitney $U$ test on
+per-sample $\Psi$, which treats the sample rather than the read as the unit of
+replication. Pooled $\Psi$ is reported alongside but is not tested, because
+pooled read counts are pseudo-replicated. Python 3 with NumPy and SciPy; no read
+alignment at any stage. Every number in the tables is emitted programmatically
+from the result JSON. Code and derived tables accompany the
+paper\ifblind\ (repository URL withheld for double-blind review)\fi.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig1_model.png}
+\caption{The A site holds two coupled cassette exons, giving four transcript
+configurations, which six junctions distinguish. Read counts are the curated
+neuron cohort. The independent-triplet estimator uses four of the six and
+assigns $J_{cA2}$ and $J_{A2c}$ to A2 alone, which is why A2-only molecules go
+missing from the A1 denominator.}
+\label{fig:model}
+\end{figure*}
 
 \section{Results}
 
-\subsection{The panel}
-Figure~\ref{fig:panel} and Table~\ref{tab:panel} give all seven splice sites in mouse. Both NLGN1 A-site
-inserts are strongly depleted in astrocytes relative to neurons, as is
-\emph{Nlgn3} site A. \emph{Nrxn1} SS4 moves in the opposite direction, and
-\emph{Nlgn2} site A does not move at all.
+\subsection{Metadata cohorts are contaminated in human and clean in mouse}
+\label{sec:cohortresults}
+Table~\ref{tab:cohorts} and Figure~\ref{fig:cohorts} give the composition of
+every metadata-matched cohort. The species asymmetry is the main finding and it
+is large. In mouse, four of six cell types contain no tumour, cell-line or
+pluripotent material at all, and neurons contain 1\%. In human, 79\% of matched
+neuron runs are excluded --- 1,311 of them iPSC or organoid --- along with 34\%
+of astrocyte runs and 89\% of microglial runs.
 
+Two cohorts disappear entirely. The apparent human oligodendrocyte cohort of 739
+runs came from one study and was matched only by \texttt{MBP} used as
+megabase-pairs; after correction there are no human oligodendrocyte runs in the
+compilation at all, and the $\Psi_{A1}=0.0005$ value an earlier draft of this
+work reported for them is withdrawn. The human OPC cohort of eight runs is 100\%
+excluded, one of them a circulating melanoma cell library.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/fig1_panel.png}
-\caption{Inclusion at seven neuroligin and neurexin alternative splice sites in
-mouse purified cell types. Significance is the per-sample Mann--Whitney test
-(n.s. $p>0.05$; $*$ $p<0.05$; $**$ $p<0.01$; $***$ $p<10^{-10}$).
-\emph{Nlgn2} site A is the internal negative control; \emph{Nrxn1} SS4 moves in
-the opposite direction.}
-\label{fig:panel}
-\end{figure*}
+The consequence for interpretation is not simply that human cohorts are
+smaller. The human \emph{reference} group is the worst affected: if astrocytes
+are partly glioma lines and neurons are largely iPSC-derived, then an
+astrocyte-versus-neuron contrast in that cohort is confounded by culture system
+rather than by cell type. This is why curation changes the human numbers so much
+in Section~\ref{sec:grid} and the mouse numbers so little.
 
 \begin{table*}[t]
-\caption{Inclusion at seven neuroligin and neurexin alternative splice sites,
-mouse purified cell types. $\Psi$ is pooled across samples; median is the
-per-sample median over samples with $\ge 10$ informative reads; $n$ is that
-sample count. OR is the astrocyte-versus-neuron odds ratio on pooled reads;
-$p$ is the per-sample Mann--Whitney test.}
-\label{tab:panel}
-\begin{tabular}{llrrrrrrrr}
+\caption{Composition of the metadata-matched cohorts. Runs are those surviving
+curation; samples are distinct \texttt{sample\_acc} values among them. The three
+exclusion columns overlap, so the final column counts each excluded run once.}
+\label{tab:cohorts}
+\begin{tabular}{llrrrrrrr}
 \toprule
-& & \multicolumn{3}{c}{Astrocyte} & \multicolumn{3}{c}{Neuron} & & \\
+& & \multicolumn{3}{c}{Retained} & \multicolumn{3}{c}{Excluded} & \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}
-Gene & Site & $\Psi$ & median & $n$ & $\Psi$ & median & $n$ & OR & $p$ \\
+Species & Cell type & runs & samples & studies & tumour & line & iPSC/org. & excluded \\
 \midrule
-\input{tables/panel_mouse}
+\input{tables/cohorts}
 \end{tabular}
 \end{table*}
-
-\emph{Nlgn2} is the control that matters most. It is a neuroligin, it sits at the
-homologous splice site, it is measured by the same pipeline from the same
-samples, and it shows $\Psi=0.907$ in astrocytes against $0.904$ in neurons
-($p=0.09$). The pipeline does not manufacture cell-type differences. That
-\emph{Nrxn1} SS4 moves in the opposite direction makes the same point from the
-other side: the method is not biased toward finding lower inclusion in
-astrocytes.
-
-\subsection{This is a neuronal feature, not an astrocytic deficit}
-Figure~\ref{fig:celltypes} and Table~\ref{tab:celltypes} extend the two NLGN1
-inserts to every cell type we could measure. Astrocytes are low --- but so are oligodendrocytes, OPCs and
-endothelial cells. Microglia are the highest non-neuronal type for A1
-($\Psi=0.132$), above neurons' $0.094$.
-
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.78\textwidth]{figures/fig2_celltypes.png}
-\caption{NLGN1 A-site inclusion across cell types in both species. Numerals
-inside the bars give the number of samples contributing; several non-neuronal
-bars rest on fewer than fifteen samples and the human microglial value on three,
-so those should be read as indicative only.}
-\label{fig:celltypes}
+\includegraphics[width=0.95\textwidth]{figures/fig2_cohorts.png}
+\caption{Composition of each metadata-matched cohort, as a percentage of matched
+runs. Numerals above the bars give the retained run count. The human reference
+cohort (neurons) is the most contaminated of all, which matters more for the
+biological contrast than the state of the astrocyte cohort.}
+\label{fig:cohorts}
+\end{figure*}
+
+\subsection{The independent-triplet estimator is biased at coupled exons}
+\label{sec:sim}
+Figure~\ref{fig:estimator} and Tables~\ref{tab:simcoupling}
+and~\ref{tab:sima2only} give the simulation. The coupled estimator recovers
+ground truth essentially exactly across every mixture tested. The
+independent-triplet estimator does not, and it fails in two distinguishable
+ways.
+
+The first is the double-insert configuration, which the triplet model cannot
+represent. When 40\% of molecules carry both inserts, true $\Psi_{A1}=0.50$ and
+the triplet estimate is 0.429, a 14\% relative underestimate.
+
+The second is more serious because it is confounded with the biology. As A2-only
+molecules rise from 0\% to 60\% of the pool, with $\Psi_{A1}$ held fixed at
+0.10 by construction, the triplet estimate moves monotonically from 0.077 to
+0.200 --- a factor of 2.6 across the range, in both directions away from truth.
+The sign and size of the error in $\Psi_{A1}$ are set by the abundance of the
+\emph{other} insert. Since neurons have roughly six times the A2 inclusion of
+astrocytes in our data, this bias acts directly along the axis of comparison.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig3_estimator.png}
+\caption{Estimator behaviour on synthetic mixtures, 400 replicates per
+condition. Left: the triplet estimator cannot represent the double-insert
+configuration. Centre: with $\Psi_{A1}$ fixed at 0.10 by construction, the
+triplet estimate tracks the abundance of the \emph{other} insert. Right:
+probability that the coupled estimate misses by more than 0.01 absolute, against
+per-sample informative depth; the dotted lines mark 5\% error and 500 reads.}
+\label{fig:estimator}
 \end{figure*}
 
 \begin{table}[t]
-\caption{NLGN1 A-site inclusion across mouse purified cell types.
-$n$ is samples with $\ge 10$ informative reads.}
-\label{tab:celltypes}
-\begin{tabular}{lrrrr}
+\caption{Estimator bias against the abundance of the double-insert
+configuration. Bias is the mean estimate minus ground truth.}
+\label{tab:simcoupling}
+\small
+\begin{tabular}{lrrrrr}
 \toprule
-& \multicolumn{2}{c}{A1} & \multicolumn{2}{c}{A2} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Cell type & $\Psi$ & $n$ & $\Psi$ & $n$ \\
+& & \multicolumn{2}{c}{Triplet} & \multicolumn{2}{c}{Coupled} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Mixture & true $\Psi_{A1}$ & est. & bias & est. & bias \\
 \midrule
-\input{tables/celltypes_mouse}
+\input{tables/sim_coupling}
 \end{tabular}
 \end{table}
-
-We think this is the honest framing, and it is weaker than the one we set out to
-test. High A-site inclusion is a property of neurons; astrocytes are
-unremarkable among non-neuronal cells. Any account of why astrocytic neuroligins
-behave differently from neuronal ones must therefore explain a neuronal gain,
-not an astrocytic loss. The small non-neuronal sample counts in
-Table~\ref{tab:celltypes} --- 5 to 12 samples for OPC, oligodendrocyte and
-endothelial --- also mean those three values should be read as indicative only.
-
-\subsection{Confound checks}
-\textbf{Study batch.} Astrocyte samples for \emph{Nlgn1} A2 come from 9
-independent studies and neuron samples from 55. Per-study astrocyte medians are
-0.000 in six of nine.
-
-\textbf{Culture.} Acutely isolated and cultured astrocyte samples give the same
-per-sample median (0.000), so the effect is not an artifact of culture.
-
-\textbf{Within study.} The strongest control available is a study that purified
-both cell types under one protocol (Table~\ref{tab:within}). Two mouse studies
-qualify. For A2 and for \emph{Nrxn1} SS4 the effect is reproduced within both.
-For A1 it is reproduced in only one: SRP066728 gives 0.000 in both cell types,
-with only 4 neuron samples passing the depth filter. A1 is therefore the weaker
-of the two inserts and we report it as such.
 
 \begin{table}[t]
-\caption{Within-study comparisons, where astrocyte and neuron samples were
-purified by one protocol in one study. Values are per-sample median $\Psi$.}
-\label{tab:within}
-\begin{tabular}{llrrrr}
+\caption{The omitted-denominator effect. True $\Psi_{A1}$ is 0.10 in every row;
+only the abundance of A2-only molecules changes.}
+\label{tab:sima2only}
+\small
+\begin{tabular}{lrrrrr}
 \toprule
-& & \multicolumn{2}{c}{Astrocyte} & \multicolumn{2}{c}{Neuron} \\
+& & \multicolumn{2}{c}{Triplet} & \multicolumn{2}{c}{Coupled} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Site & Study & median & $n$ & median & $n$ \\
+Mixture & true $\Psi_{A1}$ & est. & bias & est. & bias \\
 \midrule
-\input{tables/within_study}
+\input{tables/sim_a2only}
 \end{tabular}
 \end{table}
 
-\textbf{Contamination direction.} Neuronal mRNA contaminating an astrocyte
-preparation would \emph{raise} astrocytic $\Psi$ toward the neuronal value. The
-observed difference is therefore conservative with respect to the most likely
-technical artifact in purified-cell data.
+\subsection{No archived sample is deep enough for per-sample \texorpdfstring{$\Psi$}{PSI}}
+\label{sec:depth}
+The right panel of Figure~\ref{fig:estimator} and Table~\ref{tab:simdepth} give
+the depth requirement. At 500 informative reads the coupled estimator places
+$\Psi$ within 0.01 of truth in 98\% of replicates; at 200 reads in 90\%; at 50
+reads in 51\%. Below roughly 500 reads a single sample's $\Psi$ should not be
+reported as a point estimate.
 
-\subsection{Human replication}
-Human NLGN1 carries the same two adjacent A-site cassettes, sharing one donor
-and one acceptor, with A1's peptide identical to mouse and A2's 0.95 similar.
-Table~\ref{tab:human} places the human measurement beside the mouse one.
+Table~\ref{tab:depthfloor} and Figure~\ref{fig:depth} apply that floor to the
+real cohorts, and the answer is uncomfortable: \emph{no} sample in either
+species survives it. The median astrocytic sample carries 16 informative reads
+in mouse and 37 in human. At a floor of 100 reads there are no astrocyte samples
+left in either species; at 500 there is nothing left at all.
 
-\begin{table*}[t]
-\caption{Human replication (Snaptron \texttt{srav3h}, hg38) beside mouse.
-$n$ is samples/studies with $\ge 10$ informative reads. OR and $p$ are the human
-astrocyte-versus-neuron comparison.}
-\label{tab:human}
-\begin{tabular}{lrrrrrrrr}
+This is a strong constraint on what archive-scale junction data can support, and
+it is not specific to this locus --- it follows from the fact that a cassette
+exon in a moderately expressed gene receives a small number of junction-spanning
+reads in a typical bulk library. It invalidates per-sample $\Psi$ as a
+point estimate. It does \emph{not} invalidate cohort-level contrasts, where
+hundreds of shallow samples are combined, and Section~\ref{sec:confound}
+establishes that directly.
+
+\begin{table}[t]
+\caption{Depth required by the coupled estimator. Ground truth
+$\Psi_{A1}=0.0150$; 400 replicates per depth.}
+\label{tab:simdepth}
+\small
+\begin{tabular}{rrrr}
 \toprule
-& \multicolumn{2}{c}{Mouse $\Psi$} & \multicolumn{2}{c}{Human $\Psi$}
-& \multicolumn{2}{c}{Human $n$} & & \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Site & astro & neuron & astro & neuron & astro & neuron & OR & $p$ \\
+Informative reads & mean $\hat\Psi_{A1}$ & s.d. & $P(|\hat\Psi-\Psi|>0.01)$ \\
 \midrule
-\input{tables/human}
+\input{tables/sim_depth}
 \end{tabular}
-\end{table*}
+\end{table}
 
-Across roughly 90 million years of divergence the astrocytic values agree
-closely, particularly for A1 (0.022 mouse, 0.018 human). Human
-oligodendrocytes are lower still ($\Psi=0.0005$ for A1), as in mouse.
+\begin{table}[t]
+\caption{Cohort survival against the depth floor, curated cohorts, coupled
+estimator. Medians are per-sample $\Psi_{A1}$; dashes mark floors at which a
+cohort is empty.}
+\label{tab:depthfloor}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{median $\Psi_{A1}$} & & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Species & floor & astro & neuron & astro & neuron & $p$ (A1) & $p$ (A2) \\
+\midrule
+\input{tables/depth_floor}
+\end{tabular}
+\end{table}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig4_depth.png}
+\caption{Samples surviving each depth floor, curated cohorts. The dotted line
+marks the 500 informative reads the simulation requires for 0.01 accuracy. No
+sample in either archive reaches it.}
+\label{fig:depth}
+\end{figure*}
+
+\subsection{Flow conservation flags A1 but not A2}
+\label{sec:flow}
+The two inclusion junctions flanking A1 do not balance. In mouse, 163,961 reads
+enter A1 and 47,812 leave it, a ratio of 3.43; in human the same ratio is 3.09.
+A2 is far better behaved: 1.22 in mouse and 1.49 in human.
+
+Our first hypothesis was intron length, since the A1 entry junction spans
+$\approx$440\,bp in both species while its exit junctions span 195--220\,kb.
+The calibration rejects it. Across 185 annotated cassette exons the regression
+of log read ratio on log intron-length ratio has slope
+$+0.045 \pm 0.075$ and $R^2 = 0.002$: a junction whose intron is twice as long
+as its partner's is detected with 1.03 times the reads, which is to say
+no effect at all. Junction detection in these compilations is, to this
+resolution, independent of intron length over three orders of magnitude.
+
+What the calibration does provide is a null distribution
+(Figure~\ref{fig:flow}). The median control exon has an imbalance of
+1.22$\times$ and the 75th percentile 1.91$\times$. The A1 ratio of 3.43$\times$
+sits at the 85th percentile --- elevated, but with 28 of 185 control exons worse,
+so it is not by itself evidence of a broken measurement. The A2 ratio sits at
+the 50th. We therefore flag A1 as the weaker of the two events on this
+criterion and report it as such throughout, rather than discarding it.
+
+The simulation gives the consequence directly. If $J_{cA1}$ is over-detected
+threefold while the underlying molecules are unchanged, both estimators roughly
+double $\Psi_{A1}$ --- astrocyte-like truth 0.0150 is estimated at 0.0276
+(triplet) and 0.0333 (coupled), neuron-like truth 0.0900 at 0.1710 and 0.1858.
+The \emph{ratio} between the two cell types is preserved to within 10\%. Our
+absolute $\Psi_{A1}$ values may therefore be too high by about a factor of two;
+the cell-type contrast is not affected.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig3_longread_gap.png}
-\caption{Why long-read atlases cannot currently address this question. The
-cell-type-resolved long-read transcript models for NLGN1 are 3$'$-terminal
-fragments lying 475\,kb and 670\,kb downstream of the A2 and A1 inserts
-respectively, in a gene spanning 898\,kb.}
-\label{fig:gap}
+\includegraphics[width=\columnwidth]{figures/fig6_flow.png}
+\caption{Flow conservation across 185 annotated cassette exons: the absolute log
+ratio of reads entering to reads leaving each exon. Vertical lines mark the two
+NLGN1 A-site events in mouse. A1 lies at the 85th percentile of the control
+distribution, A2 at the 50th.}
+\label{fig:flow}
 \end{figure}
 
-\subsection{Why long-read data cannot currently confirm this}
-\label{sec:longread}
-We attempted orthogonal confirmation by full-length isoform sequencing and
-report the failure, because its cause is informative.
+\subsection{What survives: cohort curation against quantification}
+\label{sec:grid}
+Table~\ref{tab:grid} and Figure~\ref{fig:corrected} cross the two corrections.
+Three things are visible.
 
-The mouse BICCN long-read atlas~\cite{joglekar2021} yields only 70 astrocytic
-\emph{Nlgn1} reads in total, and assigns $\approx 0$ to the A2-containing
-transcripts in \emph{every} cell type including neurons --- contradicting the
-junction measurement and indicating that its transcript assignment does not
-resolve these isoforms. The human FANS-sorted PacBio atlas of
-Yang et al.~\cite{yang2026}, which is otherwise ideal for this question, contains
-exactly three NLGN1 entries across all five cortical lineages, each a three-exon
-model at chr3:174,275,314--174,281,621, with no abundance value for the
-astrocyte entry.
+First, \textbf{in mouse, curation changes nothing and quantification changes
+something.} Astrocytic $\Psi_{A1}$ is identical before and after curation
+(0.0224 triplet, 0.0293 coupled), because the mouse astrocyte cohort was already
+clean. Moving to the coupled estimator raises astrocytic $\Psi_{A1}$ by 31\% and
+leaves the neuronal value unchanged, so the astrocyte-to-neuron ratio falls from
+4.2$\times$ to 3.2$\times$. The independent-triplet estimator was exaggerating
+the contrast by about a third, in exactly the direction
+Section~\ref{sec:sim} predicts.
 
-NLGN1 spans chr3:173,396,284--174,294,372, that is 898\,kb
-(Figure~\ref{fig:gap}). Those long-read
-models therefore sit 98\% of the way into the gene: 475\,kb downstream of A2 and
-670\,kb downstream of A1. They are 3$'$-terminal fragments and carry no
-information about the A site. This is a property of the gene rather than a gap
-in dataset availability --- the field has produced many long-read brain atlases
---- and it applies to any very long gene with a long 3$'$UTR profiled by
-nucleus-based long-read protocols.
+Second, \textbf{in human, curation changes a great deal and in the opposite
+direction.} Removing tumour, cell-line and pluripotent material drops astrocytic
+$\Psi_{A1}$ from 0.0185 to 0.0042 and \emph{raises} the neuronal value from
+0.0840 to 0.0965. The ratio therefore rises from 4.5$\times$ to 22.9$\times$ on
+the triplet estimator, or 16.3$\times$ on the coupled one. An external audit of
+an earlier draft predicted that curation would reduce human astrocytic
+$\Psi_{A1}$ to 0.0037 and thereby dissolve the finding; the first half of that
+prediction is almost exactly right and the second is wrong, because it did not
+recompute the reference group.
 
-The consequence for this paper is that the A site is reachable by junction
-counting over deeply sequenced short reads and is not, at present, reachable by
-full-length isoform sequencing. We regard this as an argument for the approach
-taken here, and as the reason the question has stayed open.
+Third, \textbf{the two corrections partly cancel}, which is the practical point.
+A pipeline with neither correction and a pipeline with both agree to within a
+factor of two in mouse. A reader cannot tell from the uncorrected number whether
+the corrections would matter, and in human they matter by a factor of five.
+
+\begin{table*}[t]
+\caption{Cohort curation crossed with quantification method. $\Psi$ is pooled
+over the cohort; $n$ is samples contributing at a floor of 10 informative reads.
+Ratio is neuron $\Psi_{A1}$ divided by astrocyte $\Psi_{A1}$.}
+\label{tab:grid}
+\begin{tabular}{lllrrrrrrr}
+\toprule
+& & & \multicolumn{3}{c}{A1} & \multicolumn{2}{c}{A2} & \multicolumn{2}{c}{$n$} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Species & Cohort & Estimator & astro & neuron & ratio & astro & neuron & astro & neuron \\
+\midrule
+\input{tables/grid}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig5_corrected.png}
+\caption{Left and centre: mouse pooled $\Psi$ under each combination of cohort
+and estimator. Right: per-sample medians after neuronal samples are thinned to
+the astrocytic depth distribution, both species and both inserts.}
+\label{fig:corrected}
+\end{figure*}
+
+\subsection{The depth confound has opposite sign in the two species}
+\label{sec:confound}
+At a floor of 10 informative reads the per-sample median astrocytic $\Psi$ is
+0.0000 in mouse, which is what a sample yields whenever it contains no inclusion
+reads at all --- the case for 70\% of mouse astrocyte samples. Neurons transcribe
+\emph{Nlgn1} more highly, carry more reads, and are correspondingly more likely
+to register a non-zero $\Psi$. That mechanism alone would manufacture the
+reported difference with no difference in splicing whatsoever, and it is the
+most serious threat to the result.
+
+Table~\ref{tab:depthmatched} tests it. The confound is real and it is large:
+mouse neuronal samples carry 2.5 times the informative depth of astrocytic ones
+($p=3.7\times10^{-13}$). But in human it runs the other way --- astrocytic
+samples are the deeper ones, by a factor of two ($p=3.4\times10^{-6}$).  A
+coverage artifact cannot produce the same direction of effect under opposite
+coverage asymmetries.
+
+Depth matching confirms it directly. Thinning neuronal samples to the astrocytic
+depth distribution leaves the mouse neuronal median $\Psi_{A1}$ at 0.0671
+against an astrocytic 0.0000 ($p$ median $6.1\times10^{-19}$), and the human
+neuronal median at 0.0682 against 0.0034 ($p$ median $1.4\times10^{-6}$). In 200
+of 200 resampling draws, in both species and for both inserts, the comparison
+remains significant at $p<0.05$.
+
+\begin{table*}[t]
+\caption{Depth confound and depth-matched comparison, curated cohorts, coupled
+estimator, floor of 10 informative reads. Depths are per-sample medians. The last
+two columns are the median over 200 thinning draws and the fraction of draws
+failing to reach $p<0.05$.}
+\label{tab:depthmatched}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+& \multicolumn{2}{c}{$n$} & \multicolumn{3}{c}{informative depth}
+& \multicolumn{2}{c}{matched median $\Psi_{A1}$} & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Species & astro & neuron & astro & neuron & ratio & astro & neuron & $p$ & frac. n.s. \\
+\midrule
+\input{tables/depth_matched}
+\end{tabular}
+\end{table*}
 
 \section{Discussion}
 
-The measurement is clean and the interpretation should stay modest. What we have
-shown is that non-neuronal cells, astrocytes included, transcribe \emph{Nlgn1}
-predominantly without the A-site inserts, while neurons include them several-fold
-more often, in two species, with an internal negative control and a
-reverse-direction positive control.
+\subsection{What the three corrections cost}
+The headline is that each of the three decisions audited here moves the answer
+by more than the biological effect, and that they do not move it in the same
+direction. Quantification method costs about 30\% in mouse and pushes the
+contrast down. Cohort curation costs a factor of five in human and pushes the
+contrast up. Depth determines whether a per-sample estimate means anything at
+all, and at archive depths it does not.
 
-What we have not shown is that this matters functionally. Oku et al.'s
-demonstration that A1 governs heparan-sulphate binding and presynaptic
-differentiation was carried out in neurons~\cite{oku2020}; we have not tested
-whether an insert-poor NLGN1 behaves differently when an astrocyte makes it. The
-temptation is to connect this to the negative conditional-deletion
-result~\cite{golf2026} --- astrocytes might express a neuroligin variant lacking
-the insert that confers synaptogenic activity, which would make deleting it
-phenotypically quiet. That is a hypothesis this work motivates, not a result it
-establishes, and it is complicated by the microglial value in
-Table~\ref{tab:celltypes}.
+The practical recommendation that follows is narrow and, we think, actionable.
+A study reporting cell-type-specific $\Psi$ from an archive index should state
+which exclusion categories were applied to its cohorts and what each removed;
+should use a configuration-enumerating estimator wherever cassette exons are
+adjacent, which is common; and should report the informative-read distribution
+of its samples, not merely the filter threshold, so that a reader can tell
+whether per-sample estimates are supportable. None of these is expensive. All
+three were absent from our own earlier draft.
+
+\subsection{The biological result}
+After all three corrections the contrast holds. Astrocytes include both NLGN1
+A-site inserts several-fold less often than neurons, in mouse and in human, with
+opposite-sign depth confounds in the two species and 200 of 200 depth-matched
+draws significant. As stated in Section~\ref{sec:oku-precedence}, the mouse A1
+component of this is prior art~\cite{oku2020}; the human measurement and the A2
+insert by cell type are, to our knowledge, new.
+
+We are deliberately not drawing the obvious inference. It is tempting to connect
+an insert-poor astrocytic NLGN1 to the negative conditional-deletion
+result~\cite{golf2026} --- astrocytes might make a variant lacking the insert
+that confers synaptogenic activity, which would make deleting it phenotypically
+quiet. That is a hypothesis this work motivates and does not establish. Nothing
+here is functional, and the absolute $\Psi_{A1}$ values carry a factor-of-two
+caveat from Section~\ref{sec:flow}.
 
 \subsection{Limitations}
-\textbf{One modality.} Mouse and human are two datasets but one method. Both rest
-on junction counting from a single index; a systematic bias in how these
-particular junctions are counted would affect both. We have not cross-checked
-$\Psi$ against an independent quantifier run on raw reads.
+\label{sec:limits}
+\textbf{One modality.} Mouse and human are two datasets but one method. A
+systematic bias in how these junctions are counted would affect both, and the
+flow-conservation anomaly at A1 is a concrete instance of exactly that risk.
 
-\textbf{Labels from metadata, not data.} Cell-type assignment is
-regular-expression matching over free text, as is the purification flag. A
-systematically mislabelled sample set would propagate. The within-study
-comparisons in Table~\ref{tab:within} are the main defence, and there are only
-two such studies.
+\textbf{Labels remain metadata.} Curation removes categories we knew to look
+for. It does not make the labels data-derived, and further misclassification
+almost certainly remains. The 185-exon control set and the within-species
+replication are the main defences.
 
-\textbf{Purity is a claimed property.} Samples are flagged as purified because
-their metadata says so. Some are cultured astrocytes, which differ substantially
-from acutely isolated ones, although splitting on this made no difference.
+\textbf{Small cohorts after curation.} The human astrocyte cohort is 99 runs
+from six studies and the human microglial cohort is six runs. We report human
+microglia, oligodendrocytes and OPCs as unavailable rather than as measurements.
+
+\textbf{Pooled $\Psi$ is pseudo-replicated.} We report it for comparability and
+test only per-sample values.
 
 \textbf{No functional data.} Entirely computational, by design and by
 constraint.
 
-\textbf{Small non-neuronal $n$.} Oligodendrocyte, OPC and endothelial estimates
-rest on 5--12 samples each.
+\textbf{Long reads do not currently help.} We attempted orthogonal confirmation
+by full-length isoform sequencing. The mouse BICCN long-read
+atlas~\cite{joglekar2021} yields 70 astrocytic \emph{Nlgn1} reads in total, and
+the human FANS-sorted PacBio atlas~\cite{yang2026} contains three NLGN1 entries
+across five cortical lineages, each a 3$'$-terminal model lying hundreds of
+kilobases from the A site. This reflects the 3$'$ bias of nucleus-based
+long-read protocols applied to a very long gene, and it is a statement about
+currently available atlases rather than about long-read sequencing in principle:
+targeted enrichment over the A-site region would resolve it.
 
-\subsection{Future directions}
-The decisive experiment is targeted long-read enrichment over the NLGN1 A-site
-region in sorted astrocytes, which would sidestep the 3$'$ bias described in
-Section~\ref{sec:longread}. Short of that, isoform-specific qPCR across
-flanking junctions in acutely purified astrocytes would be a direct check.
-Functionally, the question is whether insert-poor NLGN1 differs in
-heparan-sulphate binding or neurexin recruitment when expressed in astrocytes ---
-the assay exists~\cite{oku2020}, applied to a cell type it has not yet been
-applied to.
+\subsection{Future work}
+The flow-conservation statistic is cheap to compute and we have calibrated it
+here on only 185 exons from 104 genes in one compilation. A genome-wide
+calibration would turn it into a general quality filter for junction-level
+reanalysis, and would establish whether the 85th-percentile position of A1 is
+unusual for unannotated cassette exons specifically. The coupled estimator
+generalises directly to any run of adjacent cassette exons by enlarging the
+incidence matrix, and the natural next step is to apply the whole audit to a
+panel of coupled events rather than a single locus, which would show whether the
+magnitudes reported here are typical.
 
 \section{Conclusion}
-Asking which isoform a cell makes, rather than how much of a gene it expresses,
-turns an expression-level stalemate into a measurable question. Astrocytes, and
-non-neuronal cells generally, transcribe \emph{Nlgn1} predominantly without the
-A-site inserts that make neuroligin-1 synaptogenic in neurons. The finding is
-cross-species, internally controlled, and descriptive. Whether it explains why
-astrocytic neuroligins have proved so hard to pin down functionally is the next
-question, and this work does not answer it.
+Archive-scale junction indices make cell-type-specific splicing questions cheap
+to ask and easy to answer badly. On one worked locus we find that metadata-drawn
+cohorts are 79\% contaminated in human and 1\% in mouse, that treating adjacent
+cassette exons as independent biases $\Psi$ by up to a factor of two in a
+direction set by the neighbouring exon, and that no archived sample is deep
+enough to support a per-sample estimate. The corrections do not cancel and they
+do not point the same way. After applying all of them the biological contrast
+survives, strengthened in human and moderated in mouse --- and part of it turns
+out to have been published in 2020. We think reporting that honestly, with the
+audit that produced it, is more useful than the result alone.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{splicing_refs}
