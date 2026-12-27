@@ -1,0 +1,516 @@
+%% AstroSynapse / splice-site survey — ACM-BCB 2027 Research Track
+%% Template: acmart sigconf.  Double-blind: keep 'anonymous' + \blindtrue
+%% for submission; remove both for camera-ready.
+
+\documentclass[sigconf,anonymous]{acmart}
+
+\newif\ifblind
+\blindtrue        %% <-- \blindfalse for camera-ready
+
+\setcopyright{none}
+\acmConference[ACM-BCB '27]{18th ACM Conference on Bioinformatics, Computational
+Biology, and Health Informatics}{August 10--13, 2027}{Boston, MA, USA}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{microtype}
+\sloppy
+\usepackage{hyperref}
+
+\begin{document}
+
+\title[Neuronal-biased inclusion of neuroligin-1 splice site A]{Neurons, Not
+Astrocytes, Include the Neuroligin-1 Splice Site A Inserts: A Junction-Level
+Survey of 733,000 Public RNA-seq Samples}
+
+\author{Sathvik Loke}
+\affiliation{%
+  \institution{Independent Researcher}
+  \city{}
+  \country{USA}
+}
+\email{lokesrinivas@gmail.com}
+
+%% TODO(before submission): third author's full name, affiliation and email.
+%% ACM-BCB requires a FINAL author list at full-paper submission.
+\author{Mishka [SURNAME TBD]}
+\affiliation{%
+  \institution{Independent Researcher}
+  \city{}
+  \country{}
+}
+\email{}
+
+\author{Pranith Valleri}
+\affiliation{%
+  \institution{Independent Researcher}
+  \city{}
+  \country{}
+}
+\email{}
+
+\begin{abstract}
+Neuroligin-1 (NLGN1) carries two alternatively spliced inserts at splice site A.
+The first, A1, is positively charged and is the determinant of heparan-sulphate
+binding, neurexin recruitment and presynaptic differentiation; its inclusion has
+been profiled across neuronal subtypes but never across non-neuronal cell types.
+This matters because whether astrocytes use neuroligins productively is actively
+disputed: astrocytic \emph{Nlgn1--3} were reported to control astrocyte
+morphogenesis and synaptogenesis, yet a recent conditional-deletion study found
+no phenotype in vivo or in human neuron co-culture. We ask a question that
+sidesteps expression level entirely: when a non-neuronal cell transcribes
+\emph{Nlgn1}, which isoform does it make?
+
+We answer it by counting splice junctions rather than reads per gene. Using
+Snaptron, a precomputed junction index over public RNA-seq, we classified
+733,352 mouse and human samples by purified CNS cell type from sample-level
+metadata and recovered cassette-exon junction triplets for seven neuroligin and
+neurexin alternative splice sites. Astrocytes include both NLGN1 A-site inserts
+at roughly a quarter of the neuronal rate, in both species: A1
+$\Psi=0.022$ versus $0.094$ in mouse and $0.018$ versus $0.084$ in human, A2
+$0.023$ versus $0.181$ and $0.049$ versus $0.153$. The effect survives a
+per-sample test that treats the sample rather than the read as the unit of
+replication, holds within individual studies where both cell types were
+purified by one protocol, and is accompanied by a clean internal negative
+control: \emph{Nlgn2} site A shows no cell-type difference whatsoever
+($\Psi=0.907$ versus $0.904$, $p=0.09$). \emph{Nrxn1} SS4 moves in the opposite
+direction, excluding an artifact of the pipeline.
+
+The result is descriptive, and we are explicit about what it is not: it rests on
+one measurement modality, cell-type labels come from metadata rather than from
+the data, and we show no functional consequence. We also report, as a negative
+result with a structural explanation, why long-read confirmation is currently
+unavailable: NLGN1 spans 898\,kb and existing cell-type-resolved long-read
+atlases capture it almost exclusively as 3$'$ fragments, hundreds of kilobases
+from the A site.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept><concept_id>10010147.10010257</concept_id>
+<concept_desc>Computing methodologies~Machine learning</concept_desc>
+<concept_significance>300</concept_significance></concept>
+<concept><concept_id>10003752.10003809.10010052</concept_id>
+<concept_desc>Theory of computation~Bioinformatics</concept_desc>
+<concept_significance>500</concept_significance></concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Applied computing~Computational biology}
+\keywords{alternative splicing, neuroligin, astrocytes, RNA-seq reanalysis,
+splice junctions, percent spliced in}
+
+\maketitle
+
+\section{Introduction}
+
+Whether astrocytes use neuroligins to build synapses is an open and contested
+question. Stogsdill et al.\ reported that astrocytic \emph{Nlgn1}, \emph{Nlgn2}
+and \emph{Nlgn3} control astrocyte morphogenesis and excitatory synaptogenesis,
+a result that has been cited many hundreds of times and is now standard in
+reviews of astrocyte--synapse signalling~\cite{stogsdill2017}. A recent study
+using conditional deletion of all three genes from astrocytes found no
+phenotype, either in vivo or in co-culture with human
+neurons~\cite{golf2026}, and concluded that astrocytic neuroligins "likely
+perform other important roles that remain to be discovered."
+
+Both studies measure, in effect, how much neuroligin an astrocyte has. Neither
+asks which neuroligin it has. That distinction is not cosmetic for this
+particular gene family. NLGN1 carries alternatively spliced inserts at two
+positions, historically called splice sites A and B, and site A in fact holds
+two adjacent cassette exons, A1 and A2. Oku et al.\ showed that the positively
+charged A1 insert is the determinant of heparan-sulphate binding, governs
+neurexin recruitment, and is required for presynaptic differentiation and normal
+synaptic transmission~\cite{oku2020}. They profiled A1 inclusion across neuronal
+populations and found it enriched in GABAergic neurons. They did not profile
+non-neuronal cells, and to our knowledge nobody has.
+
+So the question we ask is narrow and, we think, well posed: when an astrocyte
+transcribes \emph{Nlgn1}, does it include the insert that makes NLGN1
+synaptogenic? A cell could express a neuroligin gene at a perfectly ordinary
+level and still produce a protein variant with materially different binding
+properties. Expression-level studies, including both of those above, cannot see
+this.
+
+Answering it requires splice-junction resolution across many purified samples of
+each cell type. Single-cell data cannot supply it: 3$'$-biased short-read
+protocols do not cover internal cassette exons, and even where they do, per-cell
+junction counts are far too sparse. We therefore work from bulk RNA-seq of
+purified cell populations, at the scale of the entire public archive, using
+Snaptron~\cite{wilks2018} --- a precomputed index of splice junctions over
+hundreds of thousands of public samples, which makes this tractable without
+aligning a single read.
+
+Our contributions are:
+
+\begin{itemize}
+\item A junction-level measurement of inclusion at seven neuroligin and neurexin
+alternative splice sites across six purified CNS cell types, in mouse and in
+human, from 733,352 catalogued samples.
+\item The finding that both NLGN1 A-site inserts are included by astrocytes at
+roughly a quarter of the neuronal rate, replicated across species, supported
+within individual studies, and accompanied by a null result at \emph{Nlgn2} site
+A that serves as an internal negative control.
+\item The observation that A-site inclusion is low in \emph{every} non-neuronal
+type we could measure, which reframes the phenomenon as a neuronal feature
+rather than an astrocyte-specific deficit.
+\item A documented negative result: why cell-type-resolved long-read atlases
+cannot currently confirm this, for a structural reason specific to long genes.
+\item A reproducible pipeline that turns sample-level metadata plus a junction
+index into cell-type-resolved $\Psi$ estimates, requiring no read alignment.
+\end{itemize}
+
+\section{Related Work}
+
+\subsection{Astrocytic neuroligins}
+Beyond the two studies above, hevin (SPARCL1) has been shown to bridge
+presynaptic neurexin-1$\alpha$ with postsynaptic neuroligin-1B, making the
+neuroligin splice code directly relevant to astrocyte-secreted synaptogenic
+factors~\cite{singh2016}. Takano et al.\ identified NRCAM, not neuroligins, as
+the astrocytic adhesion molecule at inhibitory synapses via proximity
+labelling~\cite{takano2020}.
+
+\subsection{Isoform resolution in brain cell types}
+Long-read single-cell work has produced cell-type-resolved isoform atlases for
+mouse and human brain~\cite{joglekar2021,joglekar2024}, and FANS-sorted
+long-read atlases now exist for human cortical lineages including
+astrocytes~\cite{yang2026}. We examine both in
+Section~\ref{sec:longread} and explain why neither resolves the NLGN1 A site.
+
+\subsection{Junction-level reanalysis at archive scale}
+Snaptron~\cite{wilks2018} and the recount/Monorail
+ecosystem~\cite{wilks2021} make junction-level queries across the public archive
+practical. The closest prior work is Zhang et al.~\cite{zhang2014}, who acutely purified
+eight cortical cell classes and built an explicit splicing database over them,
+reporting thousands of cell-type-enriched splicing isoforms --- the same
+question we ask, over the same cell types, by a different route. They did not
+report neuroligins: we confirmed by full-text search that the paper contains no
+mention of neuroligin or \emph{Nlgn} (their splicing example of record is
+\emph{Pkm}), and their samples are not present in the mouse compilation we
+analyse, so the measurements here are independent of theirs.
+
+\section{Methods}
+
+\subsection{Sample classification}
+We obtained sample metadata for the Snaptron \texttt{srav1m} (mouse, 416,903
+samples) and \texttt{srav3h} (human, 316,449 samples) compilations. Each sample
+was assigned a CNS cell type by regular-expression match against
+\emph{sample-level} free-text fields only:
+
+{\small\begin{quote}\ttfamily\raggedright
+sample\_title, sample\_attributes,\\
+sample\_description, sample\_name,\\
+experiment\_title, library\_name,\\
+design\_description
+\end{quote}}
+
+\noindent Study-level fields were deliberately excluded, so
+that a study \emph{about} astrocytes cannot cause a whole-brain sample within it
+to be labelled astrocytic.
+
+Patterns covered astrocyte, neuron, microglia, oligodendrocyte, OPC and
+endothelial identities together with their canonical purification markers. A
+sample matching more than one cell type, or matching a bulk-tissue pattern
+(\texttt{whole brain}, \texttt{homogenate}, \texttt{total brain},
+\texttt{bulk tissue}), was discarded. A separate pattern flagged evidence of
+physical purification (immunopanning, FACS, sorting, MACS, ACSA-2, RiboTag,
+TRAP, culture); only flagged samples enter the analysis. This yielded 43,464
+single-cell-type mouse samples and 14,024 human.
+
+\subsection{Locating the inserts}
+Insert peptides were located in the reference protein, mapped to genomic
+coordinates through the Ensembl REST translation-mapping endpoint, and lifted
+from GRCm39 to mm10 where required. Because an insert's first or last codon can
+straddle a splice boundary, the CDS-derived block can fall short of the true
+exon at either edge; we therefore searched a small padding window at both ends
+for a boundary pair that yields a clean junction triplet.
+
+The A1 insert required separate treatment. It is \emph{not present in any
+annotated mouse \emph{Nlgn1} transcript} in Ensembl, and was recovered by
+six-frame translation of the intervening intron; its peptide,
+\texttt{VKRISKECARKPGKKICRKG}, is identical in mouse and human. We report its
+mouse coordinates as mm10 chr3:26,132,744--26,132,803.
+
+\subsection{Junction triplets and \texorpdfstring{$\Psi$}{PSI}}
+For each cassette exon spanning $[s,e]$ we retrieved all junctions in a
+$\pm 9$\,kb window and identified three: an upstream inclusion junction ending
+at $s-1$, a downstream inclusion junction starting at $e+1$, and a skipping
+junction starting before $s$ and ending after $e$. We require the two inclusion
+junctions to share the skipping junction's flanking boundaries exactly; events
+failing this test are rejected rather than approximated.
+
+Percent spliced in is computed per sample as
+\begin{equation}
+\Psi = \frac{\tfrac{1}{2}\left(c_{\mathrm{up}} + c_{\mathrm{down}}\right)}
+            {\tfrac{1}{2}\left(c_{\mathrm{up}} + c_{\mathrm{down}}\right)
+             + c_{\mathrm{skip}}} .
+\end{equation}
+The factor of one half is essential and easy to omit: an included exon is
+spanned by \emph{two} inclusion junctions while a skipped exon is spanned by only
+\emph{one}, so inclusion counts must be averaged, not summed, before comparison.
+Summing them inflates $\Psi$ by nearly a factor of two.
+
+\subsection{Statistics}
+We report two tests. Fisher's exact test on pooled read counts is given for
+comparability with the splicing literature, but it treats every read as an
+independent observation and is therefore pseudo-replicated: one deeply
+sequenced sample can dominate. Our primary test is a two-sided Mann--Whitney $U$
+on \emph{per-sample} $\Psi$, restricted to samples with at least 10 informative
+reads, which treats the sample as the unit of replication. We additionally
+report per-study medians and, where available, within-study comparisons in which
+astrocyte and neuron samples were purified by a single protocol in a single
+laboratory.
+
+\subsection{Implementation}
+Python 3 with NumPy and SciPy; no read alignment at any stage. Code and the
+derived result tables accompany the paper\ifblind\ (repository URL withheld for
+double-blind review)\fi. Every number in the tables below is emitted
+programmatically from the result JSON rather than transcribed.
+
+\section{Results}
+
+\subsection{The panel}
+Figure~\ref{fig:panel} and Table~\ref{tab:panel} give all seven splice sites in mouse. Both NLGN1 A-site
+inserts are strongly depleted in astrocytes relative to neurons, as is
+\emph{Nlgn3} site A. \emph{Nrxn1} SS4 moves in the opposite direction, and
+\emph{Nlgn2} site A does not move at all.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig1_panel.png}
+\caption{Inclusion at seven neuroligin and neurexin alternative splice sites in
+mouse purified cell types. Significance is the per-sample Mann--Whitney test
+(n.s. $p>0.05$; $*$ $p<0.05$; $**$ $p<0.01$; $***$ $p<10^{-10}$).
+\emph{Nlgn2} site A is the internal negative control; \emph{Nrxn1} SS4 moves in
+the opposite direction.}
+\label{fig:panel}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Inclusion at seven neuroligin and neurexin alternative splice sites,
+mouse purified cell types. $\Psi$ is pooled across samples; median is the
+per-sample median over samples with $\ge 10$ informative reads; $n$ is that
+sample count. OR is the astrocyte-versus-neuron odds ratio on pooled reads;
+$p$ is the per-sample Mann--Whitney test.}
+\label{tab:panel}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{Astrocyte} & \multicolumn{3}{c}{Neuron} & & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Gene & Site & $\Psi$ & median & $n$ & $\Psi$ & median & $n$ & OR & $p$ \\
+\midrule
+\input{tables/panel_mouse}
+\end{tabular}
+\end{table*}
+
+\emph{Nlgn2} is the control that matters most. It is a neuroligin, it sits at the
+homologous splice site, it is measured by the same pipeline from the same
+samples, and it shows $\Psi=0.907$ in astrocytes against $0.904$ in neurons
+($p=0.09$). The pipeline does not manufacture cell-type differences. That
+\emph{Nrxn1} SS4 moves in the opposite direction makes the same point from the
+other side: the method is not biased toward finding lower inclusion in
+astrocytes.
+
+\subsection{This is a neuronal feature, not an astrocytic deficit}
+Figure~\ref{fig:celltypes} and Table~\ref{tab:celltypes} extend the two NLGN1
+inserts to every cell type we could measure. Astrocytes are low --- but so are oligodendrocytes, OPCs and
+endothelial cells. Microglia are the highest non-neuronal type for A1
+($\Psi=0.132$), above neurons' $0.094$.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig2_celltypes.png}
+\caption{NLGN1 A-site inclusion across cell types in both species. Numerals
+inside the bars give the number of samples contributing; several non-neuronal
+bars rest on fewer than fifteen samples and the human microglial value on three,
+so those should be read as indicative only.}
+\label{fig:celltypes}
+\end{figure*}
+
+\begin{table}[t]
+\caption{NLGN1 A-site inclusion across mouse purified cell types.
+$n$ is samples with $\ge 10$ informative reads.}
+\label{tab:celltypes}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{A1} & \multicolumn{2}{c}{A2} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Cell type & $\Psi$ & $n$ & $\Psi$ & $n$ \\
+\midrule
+\input{tables/celltypes_mouse}
+\end{tabular}
+\end{table}
+
+We think this is the honest framing, and it is weaker than the one we set out to
+test. High A-site inclusion is a property of neurons; astrocytes are
+unremarkable among non-neuronal cells. Any account of why astrocytic neuroligins
+behave differently from neuronal ones must therefore explain a neuronal gain,
+not an astrocytic loss. The small non-neuronal sample counts in
+Table~\ref{tab:celltypes} --- 5 to 12 samples for OPC, oligodendrocyte and
+endothelial --- also mean those three values should be read as indicative only.
+
+\subsection{Confound checks}
+\textbf{Study batch.} Astrocyte samples for \emph{Nlgn1} A2 come from 9
+independent studies and neuron samples from 55. Per-study astrocyte medians are
+0.000 in six of nine.
+
+\textbf{Culture.} Acutely isolated and cultured astrocyte samples give the same
+per-sample median (0.000), so the effect is not an artifact of culture.
+
+\textbf{Within study.} The strongest control available is a study that purified
+both cell types under one protocol (Table~\ref{tab:within}). Two mouse studies
+qualify. For A2 and for \emph{Nrxn1} SS4 the effect is reproduced within both.
+For A1 it is reproduced in only one: SRP066728 gives 0.000 in both cell types,
+with only 4 neuron samples passing the depth filter. A1 is therefore the weaker
+of the two inserts and we report it as such.
+
+\begin{table}[t]
+\caption{Within-study comparisons, where astrocyte and neuron samples were
+purified by one protocol in one study. Values are per-sample median $\Psi$.}
+\label{tab:within}
+\begin{tabular}{llrrrr}
+\toprule
+& & \multicolumn{2}{c}{Astrocyte} & \multicolumn{2}{c}{Neuron} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Site & Study & median & $n$ & median & $n$ \\
+\midrule
+\input{tables/within_study}
+\end{tabular}
+\end{table}
+
+\textbf{Contamination direction.} Neuronal mRNA contaminating an astrocyte
+preparation would \emph{raise} astrocytic $\Psi$ toward the neuronal value. The
+observed difference is therefore conservative with respect to the most likely
+technical artifact in purified-cell data.
+
+\subsection{Human replication}
+Human NLGN1 carries the same two adjacent A-site cassettes, sharing one donor
+and one acceptor, with A1's peptide identical to mouse and A2's 0.95 similar.
+Table~\ref{tab:human} places the human measurement beside the mouse one.
+
+\begin{table*}[t]
+\caption{Human replication (Snaptron \texttt{srav3h}, hg38) beside mouse.
+$n$ is samples/studies with $\ge 10$ informative reads. OR and $p$ are the human
+astrocyte-versus-neuron comparison.}
+\label{tab:human}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Mouse $\Psi$} & \multicolumn{2}{c}{Human $\Psi$}
+& \multicolumn{2}{c}{Human $n$} & & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Site & astro & neuron & astro & neuron & astro & neuron & OR & $p$ \\
+\midrule
+\input{tables/human}
+\end{tabular}
+\end{table*}
+
+Across roughly 90 million years of divergence the astrocytic values agree
+closely, particularly for A1 (0.022 mouse, 0.018 human). Human
+oligodendrocytes are lower still ($\Psi=0.0005$ for A1), as in mouse.
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_longread_gap.png}
+\caption{Why long-read atlases cannot currently address this question. The
+cell-type-resolved long-read transcript models for NLGN1 are 3$'$-terminal
+fragments lying 475\,kb and 670\,kb downstream of the A2 and A1 inserts
+respectively, in a gene spanning 898\,kb.}
+\label{fig:gap}
+\end{figure}
+
+\subsection{Why long-read data cannot currently confirm this}
+\label{sec:longread}
+We attempted orthogonal confirmation by full-length isoform sequencing and
+report the failure, because its cause is informative.
+
+The mouse BICCN long-read atlas~\cite{joglekar2021} yields only 70 astrocytic
+\emph{Nlgn1} reads in total, and assigns $\approx 0$ to the A2-containing
+transcripts in \emph{every} cell type including neurons --- contradicting the
+junction measurement and indicating that its transcript assignment does not
+resolve these isoforms. The human FANS-sorted PacBio atlas of
+Yang et al.~\cite{yang2026}, which is otherwise ideal for this question, contains
+exactly three NLGN1 entries across all five cortical lineages, each a three-exon
+model at chr3:174,275,314--174,281,621, with no abundance value for the
+astrocyte entry.
+
+NLGN1 spans chr3:173,396,284--174,294,372, that is 898\,kb
+(Figure~\ref{fig:gap}). Those long-read
+models therefore sit 98\% of the way into the gene: 475\,kb downstream of A2 and
+670\,kb downstream of A1. They are 3$'$-terminal fragments and carry no
+information about the A site. This is a property of the gene rather than a gap
+in dataset availability --- the field has produced many long-read brain atlases
+--- and it applies to any very long gene with a long 3$'$UTR profiled by
+nucleus-based long-read protocols.
+
+The consequence for this paper is that the A site is reachable by junction
+counting over deeply sequenced short reads and is not, at present, reachable by
+full-length isoform sequencing. We regard this as an argument for the approach
+taken here, and as the reason the question has stayed open.
+
+\section{Discussion}
+
+The measurement is clean and the interpretation should stay modest. What we have
+shown is that non-neuronal cells, astrocytes included, transcribe \emph{Nlgn1}
+predominantly without the A-site inserts, while neurons include them several-fold
+more often, in two species, with an internal negative control and a
+reverse-direction positive control.
+
+What we have not shown is that this matters functionally. Oku et al.'s
+demonstration that A1 governs heparan-sulphate binding and presynaptic
+differentiation was carried out in neurons~\cite{oku2020}; we have not tested
+whether an insert-poor NLGN1 behaves differently when an astrocyte makes it. The
+temptation is to connect this to the negative conditional-deletion
+result~\cite{golf2026} --- astrocytes might express a neuroligin variant lacking
+the insert that confers synaptogenic activity, which would make deleting it
+phenotypically quiet. That is a hypothesis this work motivates, not a result it
+establishes, and it is complicated by the microglial value in
+Table~\ref{tab:celltypes}.
+
+\subsection{Limitations}
+\textbf{One modality.} Mouse and human are two datasets but one method. Both rest
+on junction counting from a single index; a systematic bias in how these
+particular junctions are counted would affect both. We have not cross-checked
+$\Psi$ against an independent quantifier run on raw reads.
+
+\textbf{Labels from metadata, not data.} Cell-type assignment is
+regular-expression matching over free text, as is the purification flag. A
+systematically mislabelled sample set would propagate. The within-study
+comparisons in Table~\ref{tab:within} are the main defence, and there are only
+two such studies.
+
+\textbf{Purity is a claimed property.} Samples are flagged as purified because
+their metadata says so. Some are cultured astrocytes, which differ substantially
+from acutely isolated ones, although splitting on this made no difference.
+
+\textbf{No functional data.} Entirely computational, by design and by
+constraint.
+
+\textbf{Small non-neuronal $n$.} Oligodendrocyte, OPC and endothelial estimates
+rest on 5--12 samples each.
+
+\subsection{Future directions}
+The decisive experiment is targeted long-read enrichment over the NLGN1 A-site
+region in sorted astrocytes, which would sidestep the 3$'$ bias described in
+Section~\ref{sec:longread}. Short of that, isoform-specific qPCR across
+flanking junctions in acutely purified astrocytes would be a direct check.
+Functionally, the question is whether insert-poor NLGN1 differs in
+heparan-sulphate binding or neurexin recruitment when expressed in astrocytes ---
+the assay exists~\cite{oku2020}, applied to a cell type it has not yet been
+applied to.
+
+\section{Conclusion}
+Asking which isoform a cell makes, rather than how much of a gene it expresses,
+turns an expression-level stalemate into a measurable question. Astrocytes, and
+non-neuronal cells generally, transcribe \emph{Nlgn1} predominantly without the
+A-site inserts that make neuroligin-1 synaptogenic in neurons. The finding is
+cross-species, internally controlled, and descriptive. Whether it explains why
+astrocytic neuroligins have proved so hard to pin down functionally is the next
+question, and this work does not answer it.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{splicing_refs}
+
+\end{document}

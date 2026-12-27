@@ -28,3 +28,6 @@ __pycache__/
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+
+# The submission package is tracked; its zip is a build artifact.
+submission/*.zip
