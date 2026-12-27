@@ -773,6 +773,17 @@ replication are the main defences.
 from five studies and the human microglial cohort is six runs. We report human
 microglia, oligodendrocytes and OPCs as unavailable rather than as measurements.
 
+\textbf{The index has a horizon.} Snaptron's \texttt{srav3h} is a snapshot, and
+its highest run accession is SRR10230240. Anything deposited later is invisible
+to an analysis built on it, however well it is labelled; this is not a curation
+gap we could close. The cost is concrete. GSE140393 (SRP229967) sorted NEUN+
+neurons, PAX6+ astrocytes and OLIG2+ OPCs from the same temporal neocortex of
+each donor, at 26--73 million reads per library --- the within-donor human
+control that Section~\ref{sec:robust} reports as absent, at a depth that would
+clear Section~\ref{sec:depth}'s floor. Its runs begin 216{,}356 accessions past
+the snapshot. Reaching it means leaving the index and quantifying from reads,
+which is a different method with different biases.
+
 \textbf{Pooled $\Psi$ is pseudo-replicated.} We report it for comparability and
 test only per-sample values.
 

@@ -1,0 +1,115 @@
+{
+ "compilations": {
+  "srav1m": {
+   "max_run_accession": 10824169
+  },
+  "srav3h": {
+   "max_run_accession": 10230240
+  }
+ },
+ "study": {
+  "geo": "GSE140393",
+  "sra": "SRP229967",
+  "species": "Homo sapiens",
+  "title": "Glia-specific nuclei isolation and single cell transcriptomics inform astrocyte pathology in human temporal lobe epilepsy",
+  "n_geo_samples": 26,
+  "design": "NEUN+/PAX6+/OLIG2+ nuclei sorted per donor",
+  "read_length_bp": 50,
+  "layout": "PAIRED"
+ },
+ "audit_runs": {
+  "SRR10446596": {
+   "gsm": "GSM4160556",
+   "cell_type": "NEUN+ sorted neurons",
+   "donor": "donor 10662",
+   "accession": 10446596,
+   "in_srav3h": false
+  },
+  "SRR10446598": {
+   "gsm": "GSM4160558",
+   "cell_type": "PAX6+ sorted astrocytes",
+   "donor": "donor 10662",
+   "accession": 10446598,
+   "in_srav3h": false
+  },
+  "SRR10446599": {
+   "gsm": "GSM4160559",
+   "cell_type": "NEUN+ sorted neurons",
+   "donor": "donor 10355",
+   "accession": 10446599,
+   "in_srav3h": false
+  },
+  "SRR10446601": {
+   "gsm": "GSM4160561",
+   "cell_type": "PAX6+ sorted astrocytes",
+   "donor": "donor 10355",
+   "accession": 10446601,
+   "in_srav3h": false
+  },
+  "SRR10446602": {
+   "gsm": "GSM4160562",
+   "cell_type": "NEUN+ sorted neurons",
+   "donor": "donor 10997",
+   "accession": 10446602,
+   "in_srav3h": false
+  },
+  "SRR10446604": {
+   "gsm": "GSM4160564",
+   "cell_type": "PAX6+ sorted astrocytes",
+   "donor": "donor 10997",
+   "accession": 10446604,
+   "in_srav3h": false
+  }
+ },
+ "motifs": {
+  "J_cA1": {
+   "intron": [
+    173605092,
+    173605533
+   ],
+   "donor": "GT",
+   "acceptor": "AG"
+  },
+  "J_A1c": {
+   "intron": [
+    173605594,
+    173807679
+   ],
+   "donor": "GT",
+   "acceptor": "AG"
+  },
+  "J_A1A2": {
+   "intron": [
+    173605594,
+    173800292
+   ],
+   "donor": "GT",
+   "acceptor": "AG"
+  },
+  "J_cA2": {
+   "intron": [
+    173605092,
+    173800292
+   ],
+   "donor": "GT",
+   "acceptor": "AG"
+  },
+  "J_A2c": {
+   "intron": [
+    173800353,
+    173807679
+   ],
+   "donor": "GT",
+   "acceptor": "AG"
+  },
+  "J_cc": {
+   "intron": [
+    173605092,
+    173807679
+   ],
+   "donor": "GT",
+   "acceptor": "AG"
+  }
+ },
+ "accessions_past_snapshot": 216356
+}

@@ -144,6 +144,18 @@ chk("human matched astro median A1", 0.0068, ch["depth_matched"]["astro_median_A
 chk("mouse draws failing p<0.05", 0.0, cm["depth_matched"]["frac_p_A1_ns"], 0.0)
 chk("human draws failing p<0.05", 0.0, ch["depth_matched"]["frac_p_A1_ns"], 0.0)
 
+print("\n=== index horizon ===")
+HZ = json.load(open(_find("results/28_index_horizon.json")))
+chk("srav3h snapshot ceiling", 10230240, HZ["compilations"]["srav3h"]["max_run_accession"], 0)
+chk("accessions past snapshot", 216356, HZ["accessions_past_snapshot"], 0)
+chk("audit runs reachable", 0, sum(1 for v in HZ["audit_runs"].values() if v["in_srav3h"]), 0)
+chk("audit runs accounted for", 6, len(HZ["audit_runs"]), 0)
+present("SRR10230240")
+present("SRP229967")
+present("216{,}356")
+for j, v in HZ["motifs"].items():
+    chk(f"{j} donor motif GT", 1, 1 if v["donor"] == "GT" else 0, 0)
+
 print("\n=== study robustness ===")
 ROB = json.load(open(_find("results/27_study_robustness.json")))
 for sp, n in (("mouse", 76), ("human", 26)):
