@@ -19,6 +19,7 @@ results/*
 !results/22_simulate.json
 !results/23_depth_floor.json
 !results/24_coverage_confound.json
+!results/27_study_robustness.json
 
 # tables/ IS tracked: it holds the generated LaTeX tables the paper
 # \input{}s, so the paper compiles from a fresh clone without re-running

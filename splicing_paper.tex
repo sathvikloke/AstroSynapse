@@ -64,8 +64,8 @@ We quantify all three on a worked case: splice site A of neuroligin-1, which
 holds two adjacent cassette exons, A1 and A2, whose protein products determine
 heparan-sulphate binding and presynaptic differentiation. First, cohorts built
 by regular expression over sample metadata are badly contaminated in human and
-clean in mouse: 79\% of metadata-matched human neuron runs are induced
-pluripotent, organoid, cell-line or tumour material, against 1\% in mouse, and an
+clean in mouse: 87\% of metadata-matched human neuron runs are induced
+pluripotent, organoid, cell-line or tumour material, against 2\% in mouse, and an
 entire apparent human oligodendrocyte cohort of 739 runs dissolves once a
 pattern intended to match myelin basic protein stops matching megabase-pairs.
 Second, because A1 and A2 are coupled, treating them as independent cassette
@@ -81,10 +81,12 @@ $\Psi$ while leaving cohort-level contrasts intact.
 After all three corrections the biological contrast survives and is
 strengthened: astrocytes include both A-site inserts several-fold less often
 than neurons in mouse ($\Psi_{A1}$ 0.029 versus 0.091) and in human (0.007
-versus 0.106). The decisive control is that the depth confound runs in opposite
+versus 0.177). The decisive control is that the depth confound runs in opposite
 directions in the two species --- mouse neuronal samples are 2.5$\times$ deeper
 than astrocytic ones, human neuronal samples half as deep --- and the contrast
-holds in both after depth matching, in 200 of 200 resampling draws. We also
+holds in both after depth matching, in 200 of 200 resampling draws, in all 102
+leave-one-study-out tests, and within a single treatment arm of a single
+study. We also
 correct the record: the mouse A1 result is not new, having been reported by Oku
 et al.\ in 2020 from single-cell data, and we reproduce rather than claim it.
 \end{abstract}
@@ -166,8 +168,8 @@ which is not reported by cell type in their text.
 \subsection{Contributions}
 \begin{itemize}
 \item An audit of metadata-derived cell-type cohorts over 733,350 archived runs,
-showing a large species asymmetry: human cohorts are 13--100\% tumour, cell-line
-or pluripotent material, mouse cohorts 0--1\% outside one cell type. We trace a
+showing a large species asymmetry: human cohorts are 24--100\% tumour, cell-line
+or pluripotent material, mouse cohorts 0--2\% outside one cell type. We trace a
 739-run apparent human oligodendrocyte cohort to a single regular-expression
 collision and withdraw it.
 \item A coupled four-configuration estimator for adjacent cassette exons, and a
@@ -374,9 +376,9 @@ missing from the A1 denominator.}
 \label{sec:cohortresults}
 Table~\ref{tab:cohorts} and Figure~\ref{fig:cohorts} give the composition of
 every metadata-matched cohort. The species asymmetry is the main finding and it
-is large. In mouse, four of six cell types contain no tumour, cell-line or
-pluripotent material at all, and neurons contain 1\%. In human, 79\% of matched
-neuron runs are excluded --- 1,311 of them iPSC or organoid --- along with 34\%
+is large. In mouse, three of six cell types contain no tumour, cell-line or
+pluripotent material at all, and neurons contain 2\%. In human, 87\% of matched
+neuron runs are excluded --- 1,313 of them iPSC or organoid --- along with 36\%
 of astrocyte runs and 89\% of microglial runs.
 
 Two cohorts disappear entirely. The apparent human oligodendrocyte cohort of 739
@@ -597,18 +599,19 @@ Section~\ref{sec:sim} predicts.
 
 Second, \textbf{in human, curation changes a great deal and in the opposite
 direction.} Removing tumour, cell-line and pluripotent material drops astrocytic
-$\Psi_{A1}$ from 0.0185 to 0.0042 and \emph{raises} the neuronal value from
-0.0840 to 0.0965. The ratio therefore rises from 4.5$\times$ to 22.9$\times$ on
-the triplet estimator, or 16.3$\times$ on the coupled one. An external audit of
+$\Psi_{A1}$ from 0.0185 to 0.0043 and \emph{raises} the neuronal value from
+0.0840 to 0.1802. The ratio therefore rises from 4.5$\times$ to 42.0$\times$ on
+the triplet estimator, or 25.2$\times$ on the coupled one. An external audit of
 an earlier draft predicted that curation would reduce human astrocytic
 $\Psi_{A1}$ to 0.0037 and thereby dissolve the finding; the first half of that
 prediction is almost exactly right and the second is wrong, because it did not
-recompute the reference group.
+recompute the reference group. Curation does not weaken the contrast; it
+sharpens it, by removing contamination from both arms.
 
 Third, \textbf{the two corrections partly cancel}, which is the practical point.
 A pipeline with neither correction and a pipeline with both agree to within a
 factor of two in mouse. A reader cannot tell from the uncorrected number whether
-the corrections would matter, and in human they matter by a factor of five.
+the corrections would matter, and in human they matter by a factor of nine.
 
 \begin{table*}[t]
 \caption{Cohort curation crossed with quantification method. $\Psi$ is pooled
@@ -638,7 +641,7 @@ the astrocytic depth distribution, both species and both inserts.}
 \label{sec:confound}
 At a floor of 10 informative reads the per-sample median astrocytic $\Psi$ is
 0.0000 in mouse, which is what a sample yields whenever it contains no inclusion
-reads at all --- the case for 70\% of mouse astrocyte samples. Neurons transcribe
+reads at all --- the case for 70\% of mouse astrocyte samples and 70\% of human ones. Neurons transcribe
 \emph{Nlgn1} more highly, carry more reads, and are correspondingly more likely
 to register a non-zero $\Psi$. That mechanism alone would manufacture the
 reported difference with no difference in splicing whatsoever, and it is the
@@ -646,15 +649,15 @@ most serious threat to the result.
 
 Table~\ref{tab:depthmatched} tests it. The confound is real and it is large:
 mouse neuronal samples carry 2.5 times the informative depth of astrocytic ones
-($p=3.7\times10^{-13}$). But in human it runs the other way --- astrocytic
-samples are the deeper ones, by a factor of two ($p=3.4\times10^{-6}$).  A
+($p=2.5\times10^{-13}$). But in human it runs the other way --- astrocytic
+samples are the deeper ones, by a factor of two ($p=1.2\times10^{-4}$).  A
 coverage artifact cannot produce the same direction of effect under opposite
 coverage asymmetries.
 
 Depth matching confirms it directly. Thinning neuronal samples to the astrocytic
-depth distribution leaves the mouse neuronal median $\Psi_{A1}$ at 0.0671
-against an astrocytic 0.0000 ($p$ median $6.1\times10^{-19}$), and the human
-neuronal median at 0.0682 against 0.0034 ($p$ median $1.4\times10^{-6}$). In 200
+depth distribution leaves the mouse neuronal median $\Psi_{A1}$ at 0.0682
+against an astrocytic 0.0000 ($p$ median $1.1\times10^{-19}$), and the human
+neuronal median at 0.1743 against 0.0068 ($p$ median $4.2\times10^{-8}$). In 200
 of 200 resampling draws, in both species and for both inserts, the comparison
 remains significant at $p<0.05$.
 
@@ -675,13 +678,58 @@ Species & astro & neuron & astro & neuron & ratio & astro & neuron & $p$ & frac.
 \end{tabular}
 \end{table*}
 
+\subsection{No single study, genotype or treatment arm drives it}
+\label{sec:robust}
+Two of the studies flagged by the external audit --- SRP066489 (LPS versus
+vehicle) and SRP066728 (PS2APP versus non-transgenic, two ages) --- are not
+contaminated. They are well-labelled sorted-cell studies that happen to contain
+more than one condition, and between them they supply a substantial share of the
+mouse astrocyte cohort. The question they raise is not whether to exclude them
+but whether the result depends on them.
+
+Table~\ref{tab:robustness} answers it three ways. Dropping each contributing
+study in turn leaves the comparison significant in all 76 mouse tests and all 26
+human tests; the worst case in mouse is $p=8.2\times10^{-14}$ and in human
+$p=2.8\times10^{-3}$. Restricting to studies that purified both cell types under
+one protocol --- which removes every between-study confound at once --- leaves
+two mouse studies, and they are precisely the two that were flagged: both
+reproduce the effect ($p=3.7\times10^{-3}$ and $p=6.0\times10^{-4}$). Splitting
+those two on the field that distinguishes their arms, the contrast survives
+inside the SRP066489 vehicle arm alone ($p=1.5\times10^{-2}$, 4 astrocyte and 5
+neuron samples) and inside the SRP066728 PS2APP arm alone
+($p=5.7\times10^{-3}$).
+
+That last comparison is the tightest control in the paper: same study, same
+laboratory, same purification protocol, same genotype, same age, differing only
+in cell type. The remaining arms contain too few samples that clear the depth
+floor to test.
+
+\begin{table}[t]
+\caption{Robustness of the astrocyte-versus-neuron comparison, curated cohorts,
+coupled estimator, $\Psi_{A1}$, floor of 10 informative reads. All 76 mouse and
+all 26 human leave-one-study-out tests remain significant; the row shown is the
+weakest of each. The two condition arms are within SRP066489 and SRP066728
+respectively.}
+\label{tab:robustness}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrrr}
+\toprule
+& & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{median $\Psi_{A1}$} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Species & Subset & astro & neuron & astro & neuron & $p$ \\
+\midrule
+\input{tables/robustness}
+\end{tabular}
+\end{table}
+
 \section{Discussion}
 
 \subsection{What the three corrections cost}
 The headline is that each of the three decisions audited here moves the answer
 by more than the biological effect, and that they do not move it in the same
 direction. Quantification method costs about 30\% in mouse and pushes the
-contrast down. Cohort curation costs a factor of five in human and pushes the
+contrast down. Cohort curation costs a factor of nine in human and pushes the
 contrast up. Depth determines whether a per-sample estimate means anything at
 all, and at archive depths it does not.
 
@@ -721,8 +769,8 @@ for. It does not make the labels data-derived, and further misclassification
 almost certainly remains. The 185-exon control set and the within-species
 replication are the main defences.
 
-\textbf{Small cohorts after curation.} The human astrocyte cohort is 99 runs
-from six studies and the human microglial cohort is six runs. We report human
+\textbf{Small cohorts after curation.} The human astrocyte cohort is 97 runs
+from five studies and the human microglial cohort is six runs. We report human
 microglia, oligodendrocytes and OPCs as unavailable rather than as measurements.
 
 \textbf{Pooled $\Psi$ is pseudo-replicated.} We report it for comparability and
@@ -755,7 +803,7 @@ magnitudes reported here are typical.
 \section{Conclusion}
 Archive-scale junction indices make cell-type-specific splicing questions cheap
 to ask and easy to answer badly. On one worked locus we find that metadata-drawn
-cohorts are 79\% contaminated in human and 1\% in mouse, that treating adjacent
+cohorts are 87\% contaminated in human and 2\% in mouse, that treating adjacent
 cassette exons as independent biases $\Psi$ by up to a factor of two in a
 direction set by the neighbouring exon, and that no archived sample is deep
 enough to support a per-sample estimate. The corrections do not cancel and they

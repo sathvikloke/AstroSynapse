@@ -147,6 +147,38 @@ for sp in ("mouse", "human"):
                 f"{dm['p_A1_median']:.1e} & {dm['frac_p_A1_ns']:.2f} \\\\")
 w("depth_matched", rows)
 
+# --- study robustness ------------------------------------------------------
+ROB = json.load(open(_find("results/27_study_robustness.json")))
+rows = []
+for sp in ("mouse", "human"):
+    r = ROB[sp]
+    def row(label, d):
+        return (f"{label} & {d['n_astro']:,} & {d['n_neuron']:,} & "
+                f"{d['median_astro']:.4f} & {d['median_neuron']:.4f} & "
+                f"{d['p']:.1e} \\\\")
+    rows.append(f"\\emph{{{sp}}} & " + row("all studies", r["all"])[2:].lstrip())
+    rows[-1] = (f"\\emph{{{sp}}} & all studies & {r['all']['n_astro']:,} & "
+                f"{r['all']['n_neuron']:,} & {r['all']['median_astro']:.4f} & "
+                f"{r['all']['median_neuron']:.4f} & {r['all']['p']:.1e} \\\\")
+    wo = r["worst_leave_one_out"]
+    rows.append(f" & worst leave-one-out & {wo['n_astro']:,} & {wo['n_neuron']:,} & "
+                f"{wo['median_astro']:.4f} & {wo['median_neuron']:.4f} & "
+                f"{wo['p']:.1e} \\\\")
+    for ws in r["within_study"]:
+        rows.append(f" & within {ws['study']} & {ws['n_astro']:,} & {ws['n_neuron']:,} & "
+                    f"{ws['median_astro']:.4f} & {ws['median_neuron']:.4f} & "
+                    f"{ws['p']:.1e} \\\\")
+    if sp == "mouse":
+        for k, v in ROB["condition_split"].items():
+            if not v:
+                continue
+            arm = k.split("/")[1]
+            rows.append(f" & {esc(arm)} arm only & {v['n_astro']:,} & {v['n_neuron']:,} & "
+                        f"{v['median_astro']:.4f} & {v['median_neuron']:.4f} & "
+                        f"{v['p']:.1e} \\\\")
+        rows.append("\\midrule")
+w("robustness", rows)
+
 # --- flow conservation -----------------------------------------------------
 rows = [f"Cassette exons analysed & {FLOW['n_cassettes']:,} \\\\",
         f"Regression slope $b$ & ${FLOW['slope']:+.3f} \\pm {FLOW['slope_se']:.3f}$ \\\\",

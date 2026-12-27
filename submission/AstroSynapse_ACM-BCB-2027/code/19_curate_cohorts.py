@@ -54,12 +54,15 @@ EXCL = [
         r"tumou?r|carcinoma|glioma|glioblastoma|astrocytoma|oligodendroglioma|"
         r"neuroblastoma|medulloblastoma|\bcancer\b|melanoma|metasta|sarcoma|"
         r"leukemia|leukaemia|lymphoma|\bGBM\b|malignan|neoplas", re.I)),
+    # "cell_line" with an underscore is a BioSample attribute key and is how
+    # SRA records a line most often; matching only "cell line" and "cell-line"
+    # let four glioma-line runs from SRP188177 into the human cohort.
     ("cell_line", re.compile(
-        r"cell line|cell-line|\bCCLE\b|\bU-?251\b|\bU-?373\b|\bU-?87\b|\bT98G\b|"
+        r"cell[ _-]line|\bCCLE\b|\bU-?251\b|\bU-?373\b|\bU-?87\b|\bT98G\b|"
         r"\bA172\b|\bDKMG\b|\bSH-?SY5Y\b|\bHEK ?293\b|\bHeLa\b|immortali", re.I)),
     ("pluripotent", re.compile(
         r"\biPSC?s?\b|\biPS cells?\b|induced pluripotent|embryonic stem|\bESC\b|"
-        r"organoid|spheroid", re.I)),
+        r"organoid|spheroid|neur(al|onal) stem cell|\bNSCs?\b|neurosphere", re.I)),
 ]
 
 def main(path, label):

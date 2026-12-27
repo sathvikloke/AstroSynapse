@@ -69,7 +69,7 @@ mc = G["mouse/curated"]["by_cell"]; hc = G["human/curated"]["by_cell"]
 chk("mouse A1 astrocyte", 0.029, mc["astrocyte"]["pooled"]["A1_joint"], 0.0006)
 chk("mouse A1 neuron",    0.091, mc["neuron"]["pooled"]["A1_joint"], 0.0006)
 chk("human A1 astrocyte", 0.007, hc["astrocyte"]["pooled"]["A1_joint"], 0.0006)
-chk("human A1 neuron",    0.106, hc["neuron"]["pooled"]["A1_joint"], 0.0006)
+chk("human A1 neuron",    0.177, hc["neuron"]["pooled"]["A1_joint"], 0.0006)
 
 print("\n=== the four-way grid ===")
 mo = G["mouse/original"]["by_cell"]; ho = G["human/original"]["by_cell"]
@@ -77,28 +77,28 @@ chk("mouse astro A1 triplet",  0.0224, mo["astrocyte"]["pooled"]["A1_trip"])
 chk("mouse astro A1 coupled",  0.0293, mo["astrocyte"]["pooled"]["A1_joint"])
 chk("mouse neuron A1 triplet", 0.0935, mo["neuron"]["pooled"]["A1_trip"])
 chk("human astro A1 original", 0.0185, ho["astrocyte"]["pooled"]["A1_trip"])
-chk("human astro A1 curated",  0.0042, hc["astrocyte"]["pooled"]["A1_trip"])
+chk("human astro A1 curated",  0.0043, hc["astrocyte"]["pooled"]["A1_trip"])
 chk("human neuron A1 original",0.0840, ho["neuron"]["pooled"]["A1_trip"])
-chk("human neuron A1 curated", 0.0965, hc["neuron"]["pooled"]["A1_trip"])
+chk("human neuron A1 curated", 0.1802, hc["neuron"]["pooled"]["A1_trip"])
 r_mouse_t = mo["neuron"]["pooled"]["A1_trip"] / mo["astrocyte"]["pooled"]["A1_trip"]
 r_mouse_j = mo["neuron"]["pooled"]["A1_joint"] / mo["astrocyte"]["pooled"]["A1_joint"]
 r_hum_t = hc["neuron"]["pooled"]["A1_trip"] / hc["astrocyte"]["pooled"]["A1_trip"]
 r_hum_j = hc["neuron"]["pooled"]["A1_joint"] / hc["astrocyte"]["pooled"]["A1_joint"]
 chk("mouse ratio, triplet", 4.2, r_mouse_t, 0.05)
 chk("mouse ratio, coupled", 3.2, r_mouse_j, 0.05)
-chk("human ratio, curated triplet", 22.9, r_hum_t, 0.05)
-chk("human ratio, curated coupled", 16.3, r_hum_j, 0.05)
+chk("human ratio, curated triplet", 42.0, r_hum_t, 0.05)
+chk("human ratio, curated coupled", 25.2, r_hum_j, 0.05)
 
 print("\n=== cohort curation ===")
 hn = CUR["human"]["neuron"]; mn = CUR["mouse"]["neuron"]
 hpct = 100 * hn["rejected"]["any"] / (hn["n_runs"] + hn["rejected"]["any"])
 mpct = 100 * mn["rejected"]["any"] / (mn["n_runs"] + mn["rejected"]["any"])
-chk("human neuron % excluded", 79, hpct, 0.5)
-chk("mouse neuron % excluded", 1, mpct, 0.5)
-chk("human neuron iPSC/organoid runs", 1311, hn["rejected"]["pluripotent"], 0)
+chk("human neuron % excluded", 87, hpct, 0.5)
+chk("mouse neuron % excluded", 2, mpct, 0.5)
+chk("human neuron iPSC/organoid runs", 1313, hn["rejected"]["pluripotent"], 0)
 chk("human oligodendrocyte runs retained", 0, CUR["human"]["oligo"]["n_runs"], 0)
-chk("human astrocyte runs retained", 99, CUR["human"]["astrocyte"]["n_runs"], 0)
-chk("human astrocyte studies", 6, CUR["human"]["astrocyte"]["n_studies"], 0)
+chk("human astrocyte runs retained", 97, CUR["human"]["astrocyte"]["n_runs"], 0)
+chk("human astrocyte studies", 5, CUR["human"]["astrocyte"]["n_studies"], 0)
 chk("human microglia runs", 6, CUR["human"]["microglia"]["n_runs"], 0)
 
 print("\n=== simulation ===")
@@ -132,15 +132,34 @@ cm, ch = CON["mouse"], CON["human"]
 chk("mouse median astro depth", 16, cm["median_depth_astro"], 0.5)
 chk("mouse neuron/astro depth ratio", 2.5,
     cm["median_depth_neuron"] / cm["median_depth_astro"], 0.05)
-chk("human median astro depth", 37, ch["median_depth_astro"], 0.6)
-chk("human neuron/astro depth ratio", 0.49,
+chk("mouse depth-difference p", 2.5e-13, cm["depth_p"], 1e-14)
+chk("human depth-difference p", 1.2e-4, ch["depth_p"], 1e-5)
+chk("human median astro depth", 41, ch["median_depth_astro"], 0.6)
+chk("human neuron/astro depth ratio", 0.50,
     ch["median_depth_neuron"] / ch["median_depth_astro"], 0.01)
 chk("mouse zero-inclusion fraction, astro A1", 0.70, cm["zero_inclusion"]["A1_astro"], 0.01)
-chk("mouse matched neuron median A1", 0.0671, cm["depth_matched"]["neuron_median_A1"], 0.002)
-chk("human matched neuron median A1", 0.0682, ch["depth_matched"]["neuron_median_A1"], 0.002)
-chk("human matched astro median A1", 0.0034, ch["depth_matched"]["astro_median_A1"], 0.002)
+chk("mouse matched neuron median A1", 0.0682, cm["depth_matched"]["neuron_median_A1"], 0.002)
+chk("human matched neuron median A1", 0.1743, ch["depth_matched"]["neuron_median_A1"], 0.002)
+chk("human matched astro median A1", 0.0068, ch["depth_matched"]["astro_median_A1"], 0.002)
 chk("mouse draws failing p<0.05", 0.0, cm["depth_matched"]["frac_p_A1_ns"], 0.0)
 chk("human draws failing p<0.05", 0.0, ch["depth_matched"]["frac_p_A1_ns"], 0.0)
+
+print("\n=== study robustness ===")
+ROB = json.load(open(_find("results/27_study_robustness.json")))
+for sp, n in (("mouse", 76), ("human", 26)):
+    r = ROB[sp]
+    chk(f"{sp} leave-one-out tests", n, r["n_loo"], 0)
+    chk(f"{sp} of which significant", n, r["n_loo_significant"], 0)
+chk("mouse worst leave-one-out p", 8.2e-14,
+    ROB["mouse"]["worst_leave_one_out"]["p"], 1e-15)
+chk("human worst leave-one-out p", 2.8e-3,
+    ROB["human"]["worst_leave_one_out"]["p"], 1e-4)
+ws = {x["study"]: x for x in ROB["mouse"]["within_study"]}
+chk("within SRP066489 p", 3.7e-3, ws["SRP066489"]["p"], 1e-4)
+chk("within SRP066728 p", 6.0e-4, ws["SRP066728"]["p"], 1e-5)
+cs = ROB["condition_split"]
+chk("SRP066489 vehicle arm p", 1.5e-2, cs["SRP066489/vehicle"]["p"], 1e-3)
+chk("SRP066728 PS2APP arm p", 5.7e-3, cs["SRP066728/PS2APP"]["p"], 1e-4)
 
 print("\n=== flow conservation ===")
 chk("control cassette exons", 185, FLW["n_cassettes"], 0)

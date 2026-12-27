@@ -1,81 +1,60 @@
 # Coupled Exons, Contaminated Cohorts and Insufficient Depth
 
-ACM-BCB 2027 Research Track submission package.
+ACM-BCB 2027, Research Track. Submission package.
 
-`splicing_paper.pdf` — 9 pages, acmart `sigconf`, double-blind (`anonymous` +
-`\blindtrue`). The call requires 8–10 pages including references.
-
-## Layout
+## Contents
 
 ```
-splicing_paper.pdf     the manuscript
-source/                splicing_paper.tex, splicing_refs.bib, figures/, tables/
-code/                  the analysis, scripts 17 and 19-26
-results/               the JSON every number is read from
+splicing_paper.pdf        the manuscript, 10 pages (ACM-BCB allows 8-10)
+source/                   LaTeX source; builds the PDF above
+  splicing_paper.tex      acmart sigconf, anonymised
+  splicing_refs.bib       13 references, each verified at source
+  tables/                 8 generated tables, \input by the manuscript
+  figures/                6 generated figures
+code/                     the analysis, 10 scripts
+results/                  8 JSON result files the scripts emit
 ```
 
-Build: `tectonic -X compile source/splicing_paper.tex`. Everything the build
-needs is inside `source/`.
+## Building
 
-## What the paper claims
-
-Three routine choices in archive-scale junction reanalysis — how cell-type
-cohorts are drawn from sample metadata, how Ψ is computed when cassette exons
-are adjacent, and what depth counts as sufficient — each move the answer by more
-than the biological effect, and two of the three move it in opposite directions.
-NLGN1 splice site A is the worked case.
-
-After all three corrections the biological contrast survives: astrocytes include
-both A-site inserts several-fold less often than neurons, in mouse (Ψ_A1 0.029
-vs 0.091) and human (0.007 vs 0.106).
-
-## Precedence
-
-**The mouse A1 result is not new.** Oku et al. 2020 (doi:10.7554/eLife.58668)
-reported from GSE115746 that A1 "was essentially absent from NLGN1 in astrocytes
-and oligodendrocyte precursor cells", and their Methods describe the same
-six-junction least-squares estimator we adopt. The paper says so in
-§1.2 and §5.2. New here: the quantification of what each pipeline decision
-costs, the simulation characterisation, the depth analysis, the human cohort,
-and A2 by cell type.
-
-## Reproducing
-
-```bash
-python3 -I code/19_curate_cohorts.py <srav1m_samples.tsv> mouse
-python3 -I code/19_curate_cohorts.py <srav3h_samples.tsv> human
-python3 -I code/20_flow_conservation.py      # needs the gene-panel TSVs
-python3 -I code/21_joint_estimator.py        # needs the metadata TSVs
-python3 -I code/22_simulate.py               # self-contained
-python3 -I code/23_depth_floor.py
-python3 -I code/24_coverage_confound.py
-python3 -I code/25_make_figures.py
-python3 -I code/26_make_tables.py
-python3 -I code/17_check_paper.py            # 61 assertions, must print 0 failed
+```
+cd source && tectonic -X compile splicing_paper.tex --outdir .
 ```
 
-Scripts 19, 21, 23 and 24 need the Snaptron sample-metadata TSVs (`srav1m`,
-`srav3h`) and the junction windows; 20 needs the per-gene junction TSVs. 22, 25,
-26 and 17 run from the JSON in `results/` alone. 17 and 25/26 resolve their
-paths whether run from the package root or from `code/`.
+Rebuilding from `source/` gives a PDF whose content streams are identical to
+`splicing_paper.pdf` (69 of 71 decompressed streams match exactly; the two that
+differ are the cross-reference table and the PDF's randomly generated document
+ID).
 
-`17_check_paper.py` verifies every number in the manuscript against
-`results/`, and asserts that eight specific claims an audit falsified are absent
-from the text. It passes 61/61.
+## Reproducing the numbers
 
-## Known limitations, stated in the paper
+`code/` regenerates every table and figure from the JSON in `results/`:
 
-- One measurement modality; the A1 junction flow imbalance (3.4× mouse, 3.1×
-  human, 85th percentile of 185 control cassette exons) means absolute Ψ_A1 may
-  be ~2× too high. The cell-type ratio is unaffected.
-- Cell-type labels remain metadata-derived after curation.
-- Human microglia (6 runs), oligodendrocytes (0) and OPCs (0) are reported as
-  unavailable, not as measurements.
-- No functional data.
+```
+cd code
+python3 -I 26_make_tables.py        # the 8 tables
+python3 -I 25_make_figures.py       # the 6 figures
+python3 -I 22_simulate.py           # the synthetic-mixture study, self-contained
+python3 -I 17_check_paper.py        # 73 assertions tying the prose to the JSON
+```
 
-## Outstanding before submission
+`17_check_paper.py` is the one to run first. It asserts that every number in the
+manuscript matches the result files, and that eight claims falsified during
+revision are absent from the text. It should print `73 passed, 0 failed`.
 
-- Third author's full name, affiliation and email (`Mishka [SURNAME TBD]` in
-  `source/splicing_paper.tex`). ACM-BCB requires a final author list at
-  full-paper submission.
-- Abstract registration 19 March 2027; full paper 26 March 2027.
+Needs numpy, scipy and matplotlib. Scripts locate `results/` relative to
+themselves, so they run from any directory.
+
+The remaining scripts (`19`-`21`, `23`, `24`, `27`) recompute the results from
+Snaptron junction tables and SRA metadata, which are too large to package
+(~3 GB). Each script's docstring gives the exact queries. Nothing in the
+analysis aligns reads; it is entirely a reanalysis of the public Snaptron
+`srav1m` and `srav3h` compilations.
+
+## What this paper claims, and does not
+
+The mouse NLGN1 A1 cell-type result is **not new**. Oku et al. (2020, eLife
+9:e58668) reported it from single-cell data, and we cite them for it. We
+reproduce it. The contributions here are the pipeline audit, the coupled
+six-junction estimator, the cohort curation, the depth analysis, and the human
+replication plus the A2 insert by cell type.

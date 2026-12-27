@@ -181,9 +181,10 @@ def fig4():
         ax.plot(fl, [r["n_neuron"] for r in rows], "s-", color=C_NEU, ms=3.5,
                 label="neuron samples")
         ax.axvline(500, color="#333", ls=":", lw=1)
-        ax.text(520, max(r["n_neuron"] for r in rows) * 0.55,
+        ax.text(520, max(r["n_neuron"] for r in rows) * 0.30,
                 "depth required\nfor 0.01 accuracy", fontsize=6, color="#333")
         ax.set_xscale("log"); ax.set_yscale("symlog", linthresh=1)
+        ax.set_ylim(bottom=0)
         ax.set_xlabel("depth floor (informative reads)")
         ax.set_ylabel("samples passing" if sp == "mouse" else "")
         ax.set_title(f"{sp}: cohort survival against depth floor", loc="left")
@@ -246,11 +247,13 @@ def fig6():
     R = np.array([abs(math.log2(c["reads_left"] / c["reads_right"])) for c in cs])
     ax.hist(R, bins=np.linspace(0, 8, 33), color="#b8b8b8", edgecolor="white",
             linewidth=0.4)
+    top = ax.get_ylim()[1]
     for v, lab, col in ((abs(math.log2(163961 / 47812)), "mouse A1", C_NEU),
                         (abs(math.log2(95978 / 117528)), "mouse A2", C_AST)):
         ax.axvline(v, color=col, lw=1.3)
-        ax.text(v + 0.12, ax.get_ylim()[1] * 0.78, lab, fontsize=6.5, color=col,
-                rotation=90, va="top")
+        ax.annotate(lab, xy=(v, top * 0.97), xytext=(v + 0.35, top * 0.97),
+                    fontsize=6.5, color=col, va="top", ha="left")
+    ax.set_ylim(0, top * 1.05)
     ax.set_xlabel(r"$|\log_2$ (entry reads / exit reads)$|$")
     ax.set_ylabel(f"cassette exons (n={len(R)})")
     ax.set_title("Flow conservation at cassette exons", loc="left")
