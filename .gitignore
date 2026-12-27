@@ -3,6 +3,11 @@ data/
 figures/*
 results/
 
+# ...but the submission package carries its own results/: the packaged checker
+# and table generator read that JSON, so the package must be self-contained.
+!submission/AstroSynapse_ACM-BCB-2027/results/
+!submission/AstroSynapse_ACM-BCB-2027/results/*.json
+
 # tables/ IS tracked: it holds the generated LaTeX tables the paper
 # \input{}s, so the paper compiles from a fresh clone without re-running
 # the pipeline. Regenerate with 06_make_paper_tables.py.
